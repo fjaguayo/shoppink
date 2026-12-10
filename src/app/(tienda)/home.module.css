@@ -1,0 +1,134 @@
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-7);
+  padding-top: var(--s-6);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--info);
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+.cards {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+@media (min-width: 30rem) {
+  .cards {
+    gap: var(--s-4);
+  }
+}
+
+.cards > li {
+  display: grid;
+}
+.sections {
+  padding-bottom: var(--s-8);
+}
+.head h2 {
+  font-size: var(--t-2xl);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.sub {
+  margin-top: 0.2rem;
+  color: var(--ink-2);
+}
+
+/* Banda de alquiler de fotocopiadoras */
+.band {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-6) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--c) 0 25%, var(--m) 25% 50%, var(--y) 50% 75%, #fff 75%);
+}
+@media (min-width: 48rem) {
+  .band {
+    grid-template-columns: 1fr auto;
+    gap: var(--s-6);
+    padding: var(--s-6) var(--s-7);
+  }
+}
+.bandText {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 60ch;
+}
+.bandText h2 {
+  font-size: var(--t-2xl);
+  font-weight: 900;
+  line-height: 1.15;
+}
+.bandText p {
+  color: #d4d7dd;
+}
+.bandText b {
+  color: #fff;
+}
+.bandKicker {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ff5aa8 !important;
+}
+
+/* Destacados: lista en móvil, carril horizontal en pantallas grandes */
+.rail {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.rail > li {
+  display: grid;
+}
+@media (min-width: 40rem) {
+  .rail {
+    grid-auto-flow: column;
+    grid-auto-columns: 16.5rem;
+    overflow-x: auto;
+    padding-bottom: var(--s-3);
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+  }
+  .rail > li {
+    scroll-snap-align: start;
+  }
+  .rail:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--r);
+  }
+}
+@media (max-width: 39.99rem) {
+  .rail > li:nth-child(n + 5) {
+    display: none;
+  }
+}

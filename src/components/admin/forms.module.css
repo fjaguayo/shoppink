@@ -1,0 +1,117 @@
+.dialog {
+  width: min(100% - 2rem, 30rem);
+  padding: var(--s-5);
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+.dialog::backdrop {
+  background: rgb(21 23 28 / 0.5);
+}
+.dialog h2 {
+  font-size: var(--t-xl);
+  font-weight: 900;
+}
+.dialogBody {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 var(--s-5);
+  color: var(--ink-2);
+}
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.danger {
+  background: var(--err) !important;
+  border-color: var(--err) !important;
+  color: #fff !important;
+}
+
+/* Formularios del panel */
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+.cols {
+  display: grid;
+  align-items: start;
+  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 40rem) {
+  .cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 72rem) {
+  .cols3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.legend {
+  font-size: var(--t-lg);
+  font-weight: 900;
+  margin-bottom: var(--s-3);
+  padding: 0;
+}
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+/* <legend> no admite bien grid ni margen: se saca del borde con float */
+.fieldset > legend.legend {
+  float: left;
+  width: 100%;
+}
+.fieldset > legend.legend + * {
+  clear: both;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  accent-color: var(--ink);
+}
+.check small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--s-3) var(--gutter);
+  border-top: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.96);
+}
+.saveMsg {
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+.saveMsg.ok {
+  color: var(--ok);
+}
+.saveMsg.err {
+  color: var(--err);
+}

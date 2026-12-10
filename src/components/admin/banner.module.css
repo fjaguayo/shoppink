@@ -1,0 +1,78 @@
+.layout {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 72rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+.previewWrap {
+  position: sticky;
+  top: var(--s-4);
+}
+.previewLabel {
+  margin-bottom: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.preview {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border: 1px solid #f6c6dd;
+  border-radius: var(--r-lg);
+  background: var(--brand-tint);
+}
+.off {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.kicker {
+  color: var(--brand-hover);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.title {
+  font-size: var(--t-xl);
+  font-weight: 900;
+  line-height: 1.15;
+}
+.text {
+  color: var(--ink-2);
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.price s {
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+}
+.price b {
+  padding: 0 0.35rem;
+  background: var(--promo);
+  font-size: var(--t-2xl);
+  font-weight: 900;
+}
+.cta {
+  justify-self: start;
+  margin-top: var(--s-2);
+  padding: 0.6rem 1rem;
+  border-radius: var(--r);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+}
+.offNote {
+  margin-top: var(--s-2);
+  color: var(--warn);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}

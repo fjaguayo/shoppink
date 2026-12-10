@@ -1,0 +1,86 @@
+.list {
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+.row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  grid-template-areas: "art name price" "art facts price";
+  column-gap: var(--s-4);
+  row-gap: 0.2rem;
+  align-items: center;
+  padding: 0.85rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+@media (min-width: 56rem) {
+  .row {
+    grid-template-columns: 4.5rem minmax(0, 1.2fr) minmax(0, 1fr) 8rem;
+    grid-template-areas: "art name facts price";
+  }
+}
+.row:hover {
+  background: var(--surface);
+}
+.row:hover .name {
+  color: var(--brand);
+}
+.row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--r-sm);
+}
+.art {
+  grid-area: art;
+  display: block;
+}
+.art img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.name {
+  grid-area: name;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.facts {
+  grid-area: facts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.grade {
+  font-weight: 800;
+}
+.grade span {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.gA {
+  color: var(--ok);
+}
+.gB {
+  color: var(--info);
+}
+.gC {
+  color: var(--warn);
+}
+.price {
+  grid-area: price;
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.price b {
+  font-size: var(--t-xl);
+  font-weight: 900;
+}
+.price s {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}

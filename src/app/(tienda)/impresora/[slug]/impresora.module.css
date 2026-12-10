@@ -1,0 +1,108 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+  padding-block: var(--s-5) var(--s-8);
+}
+.head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-4);
+  align-items: center;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: #fff;
+}
+.kicker {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--brand);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.head h1 {
+  font-size: var(--t-3xl);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.lead {
+  margin-top: var(--s-1);
+  color: var(--ink-2);
+}
+.lead a {
+  color: var(--info);
+  font-weight: 700;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s-3);
+}
+.compare > div {
+  padding: var(--s-4);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.compare h2 {
+  font-size: var(--t-md);
+  font-weight: 800;
+}
+.compare p {
+  margin-top: 0.2rem;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.compare b {
+  color: var(--ink);
+}
+.block {
+  display: grid;
+  gap: var(--s-3);
+}
+.block h2 {
+  font-size: var(--t-xl);
+  font-weight: 800;
+}
+.n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--t-sm);
+  vertical-align: middle;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.grid > li {
+  display: grid;
+}
+.none {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.none a {
+  font-weight: 800;
+  color: var(--ink);
+}
+.for {
+  display: block;
+  font-size: var(--t-lg);
+  font-weight: 700;
+  color: var(--ink-2);
+  letter-spacing: 0;
+}

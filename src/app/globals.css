@@ -1,0 +1,223 @@
+/* =========================================================
+   Tintas & Tóner ShoppInk — sistema de diseño
+   Tono de gran superficie de electrónica: fondo blanco, precios
+   grandes, llamadas a la acción claras. La identidad propia viene
+   del logo CMYK: magenta como color de marca y acción, cian para
+   información y una franja de cuatro tintas como firma.
+   ========================================================= */
+
+:root {
+  /* Superficies */
+  --bg: #ffffff;
+  --surface: #f3f4f6;
+  --surface-2: #e9ebef;
+  --line: #e2e4e8;
+  --line-strong: #c9cdd4;
+
+  /* Texto (todos AA sobre --bg y --surface) */
+  --ink: #15171c;
+  --ink-2: #4b5160;
+  --ink-3: #646a78;
+
+  /* Marca y acción: magenta del logo */
+  --brand: #d1006b;
+  --brand-hover: #a80056;
+  --brand-tint: #fde8f2;
+
+  /* Tintas del logo, para la franja de marca y acentos */
+  --c: #00a0dc;
+  --m: #e4007c;
+  --y: #ffe600;
+  --k: #15171c;
+
+  /* Información y enlaces */
+  --info: #0069a8;
+  --info-tint: #e6f2fa;
+
+  /* Precio de oferta: pegatina amarilla con texto negro */
+  --promo: #ffe600;
+
+  /* Estado */
+  --ok: #12803b;
+  --ok-tint: #e7f5ec;
+  --warn: #9a5200;
+  --warn-tint: #fff4dc;
+  --err: #c4121d;
+  --err-tint: #fdecec;
+
+  /* Tipografía */
+  --f-sans: var(--font-figtree), "Segoe UI", system-ui, sans-serif;
+
+  --t-xs: 0.8125rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.125rem;
+  --t-xl: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --t-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --t-3xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+
+  /* Espaciado (base 4) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  --r-sm: 4px;
+  --r: 8px;
+  --r-lg: 14px;
+  --wrap: 80rem;
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+
+  --shadow-1: 0 1px 2px rgb(21 23 28 / 0.06), 0 1px 1px rgb(21 23 28 / 0.04);
+  --shadow-2: 0 8px 24px -8px rgb(21 23 28 / 0.18);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--info);
+
+  color-scheme: light;
+}
+
+/* ---------- Reset mínimo ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--t-3xl);
+}
+h2 {
+  font-size: var(--t-2xl);
+}
+h3 {
+  font-size: var(--t-xl);
+}
+
+:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brand-tint);
+}
+
+/* ---------- Utilidades ---------- */
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: var(--s-4);
+  top: -100px;
+  z-index: 100;
+  background: var(--ink);
+  color: #fff;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r);
+  font-weight: 700;
+}
+.skip-link:focus {
+  top: var(--s-4);
+}
+.eyebrow {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Franja de marca: las cuatro tintas del logo */
+.cmyk-bar {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--c) 0 25%,
+    var(--m) 25% 50%,
+    var(--y) 50% 75%,
+    var(--k) 75% 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

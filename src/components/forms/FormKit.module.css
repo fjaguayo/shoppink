@@ -1,0 +1,80 @@
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.segmented legend {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+.segmented > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.segmented label {
+  position: relative;
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.segmented span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+.segmented input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.segmented input:focus-visible + span {
+  box-shadow: var(--focus-ring);
+}
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.65rem;
+  align-items: start;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  accent-color: var(--brand);
+}
+.check input:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.check a {
+  color: var(--info);
+  font-weight: 700;
+}
+.checkError input {
+  outline: 2px solid var(--err);
+  outline-offset: 1px;
+}
+.checkMsg {
+  grid-column: 2;
+  color: var(--err);
+  font-weight: 700;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
