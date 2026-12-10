@@ -225,12 +225,37 @@
   align-items: center;
   gap: 0.15rem;
 }
+/* Mini cartucho: se llena hasta el nivel de stock al entrar en pantalla */
 .dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  margin-right: 0.4rem;
+  position: relative;
   flex: none;
+  width: 0.55rem;
+  height: 0.85rem;
+  margin-right: 0.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px 2px 3px 3px;
+  overflow: hidden;
+}
+.dot > span {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(var(--lvl, 1));
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dot > span {
+      animation: inkFill linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+@keyframes inkFill {
+  from {
+    transform: scaleY(0);
+  }
 }
 .stStore {
   color: var(--ink-2);
@@ -239,20 +264,19 @@
   font-weight: 700;
 }
 .st_ok .dot {
-  background: var(--ok);
+  color: var(--ok);
 }
 .st_ok .stText {
   color: var(--ok);
 }
 .st_low .dot {
-  background: #e08600;
+  color: #c87800;
 }
 .st_low .stText {
   color: var(--warn);
 }
 .st_out .dot {
-  background: transparent;
-  border: 2px solid var(--line-strong);
+  color: var(--line-strong);
 }
 .st_out .stText {
   color: var(--ink-3);
@@ -264,7 +288,7 @@
 }
 .stockCompact .dot {
   width: 0.5rem;
-  height: 0.5rem;
+  height: 0.75rem;
 }
 
 /* ================= Formularios ================= */

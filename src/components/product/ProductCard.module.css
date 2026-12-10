@@ -23,7 +23,7 @@
   padding: 1.25rem 1.75rem 0.5rem;
   background: var(--bg);
 }
-.media > svg {
+.media svg {
   max-width: 220px;
   transition: transform var(--dur-2) var(--ease-out);
 }
@@ -32,7 +32,7 @@
   height: 100%;
   object-fit: contain;
 }
-.card:hover .media > svg {
+.card:hover .media svg {
   transform: scale(1.04);
 }
 .badges {
@@ -109,7 +109,7 @@
   z-index: 1;
 }
 
-.soldOut .media > svg {
+.soldOut .media svg {
   opacity: 0.5;
   filter: grayscale(1);
 }

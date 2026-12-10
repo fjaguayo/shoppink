@@ -221,3 +221,47 @@ h3 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Transición entre páginas: hoja que sale de la impresora ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: 120ms ease-in both vt-fade-out;
+}
+::view-transition-new(.page-print) {
+  animation: 460ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both vt-print;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -14px;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

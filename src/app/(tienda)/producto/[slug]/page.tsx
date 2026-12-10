@@ -147,7 +147,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                 const tone = st.qty <= 0 ? s.out : st.qty <= 2 ? s.low : s.ok;
                 return (
                   <li key={st.storeId} className={tone}>
-                    <span className={s.dot} aria-hidden="true" />
+                    <span className={s.dot} aria-hidden="true" style={{ "--lvl": st.qty <= 0 ? 0 : Math.max(0.2, Math.min(st.qty, 10) / 10) } as React.CSSProperties}>
+                      <span />
+                    </span>
                     <div>
                       <p>
                         <b>{st.store}</b> · <span className={s.stockText}>{stockText(st.qty)}</span>

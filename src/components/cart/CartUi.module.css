@@ -89,3 +89,48 @@
 .close:hover {
   background: #2a2e36;
 }
+
+/* ---------- Gota de tinta al reservar ---------- */
+.inkHost {
+  position: fixed;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 25px;
+  fill: var(--ink);
+  opacity: 0;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.15));
+}
+.splash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle, var(--ink) 0 18%, transparent 19%);
+  opacity: 0;
+}
+
+/* Contador de la cesta: pequeño salto al cambiar */
+@media (prefers-reduced-motion: no-preference) {
+  .bump {
+    animation: bump 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+@keyframes bump {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}

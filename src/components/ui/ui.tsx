@@ -108,6 +108,9 @@ function stockState(qty: number) {
   return { tone: "ok" as const, text: qty >= 10 ? "Disponible" : `${qty} uds.` };
 }
 
+/** Nivel del "cartucho" de stock: 10 unidades o más = lleno. */
+const inkLevel = (qty: number) => (qty <= 0 ? 0 : Math.max(0.2, Math.min(qty, 10) / 10));
+
 export function StockList({ stock, compact = false }: { stock: StoreStock[]; compact?: boolean }) {
   return (
     <ul className={`${s.stock} ${compact ? s.stockCompact : ""}`}>
@@ -115,7 +118,9 @@ export function StockList({ stock, compact = false }: { stock: StoreStock[]; com
         const { tone, text } = stockState(st.qty);
         return (
           <li key={st.store} className={s[`st_${tone}`]}>
-            <span className={s.dot} aria-hidden="true" />
+            <span className={s.dot} aria-hidden="true" style={{ "--lvl": inkLevel(st.qty) } as React.CSSProperties}>
+              <span />
+            </span>
             <span className={s.stStore}>{st.store}:</span> <span className={s.stText}>{text}</span>
           </li>
         );

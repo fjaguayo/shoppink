@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { ProductArt, modelCode, type ArtKind, type InkColor } from "./ProductArt";
 import { AddToCartButton } from "../cart/CartUi";
+import { Halftone } from "../motion/Halftone";
 import type { CartItem } from "../cart/CartProvider";
 import { Icon } from "../ui/Icon";
 import { Notice } from "../ui/ui";
@@ -14,6 +15,7 @@ import s from "./ProductPage.module.css";
 /* ---------- Galería ---------- */
 export function Gallery({ images, name, kind, ink }: { images: { url: string; alt: string }[]; name: string; kind: ArtKind; ink?: InkColor }) {
   const [i, setI] = useState(0);
+  const [touched, setTouched] = useState(false);
   if (!images.length)
     return (
       <div className={s.stage}>
@@ -25,14 +27,19 @@ export function Gallery({ images, name, kind, ink }: { images: { url: string; al
   return (
     <div className={s.gallery}>
       <div className={s.stage}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={current.url} alt={current.alt || name} />
+        <Halftone key={current.url} skipIfVisible={!touched}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={current.url} alt={current.alt || name} />
+        </Halftone>
       </div>
       {images.length > 1 && (
         <ul className={s.thumbs} aria-label="Más fotos">
           {images.map((im, n) => (
             <li key={im.url}>
-              <button type="button" onClick={() => setI(n)} aria-current={n === i ? "true" : undefined} aria-label={`Ver foto ${n + 1} de ${images.length}`}>
+              <button type="button" onClick={() => {
+                  setI(n);
+                  setTouched(true);
+                }} aria-current={n === i ? "true" : undefined} aria-label={`Ver foto ${n + 1} de ${images.length}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={im.url} alt="" loading="lazy" />
               </button>

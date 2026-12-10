@@ -16,7 +16,7 @@ export const NAV = [
 
 export function Header({ notices = [] }: { notices?: { store: string; text: string }[] }) {
   return (
-    <header className={s.header}>
+    <header className={s.header} style={{ viewTransitionName: "site-header" }}>
       {notices.length > 0 && (
         <div className={s.notice} role="note">
           <div className="wrap">
