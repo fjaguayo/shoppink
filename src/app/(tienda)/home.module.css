@@ -132,3 +132,9 @@
     display: none;
   }
 }
+
+/* Las secciones de más abajo no se maquetan hasta que se acercan a la pantalla: carga más rápida en móvil */
+.sections > section:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}

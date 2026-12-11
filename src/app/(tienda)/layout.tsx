@@ -4,6 +4,7 @@ import { CartToast } from "@/components/cart/CartUi";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { CONSENT_COOKIE } from "@/lib/consent";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { getStores } from "@/lib/catalog";
 
@@ -21,7 +22,9 @@ export default async function TiendaLayout({ children }: LayoutProps<"/">) {
     <>
       <Header notices={notices} />
       {children}
-      <Footer stores={stores} />
+      <Suspense>
+        <Footer stores={stores} />
+      </Suspense>
       <CartToast />
       <CookieBanner initial={consent} />
     </>
