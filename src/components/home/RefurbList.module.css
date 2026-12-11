@@ -15,6 +15,14 @@
   color: var(--ink);
   text-decoration: none;
 }
+/* Móvil: el precio va debajo para que el nombre no se parta en cuatro líneas */
+@media (max-width: 35.99rem) {
+  .row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-areas: "art name" "art facts" "art price";
+    align-items: start;
+  }
+}
 @media (min-width: 56rem) {
   .row {
     grid-template-columns: 4.5rem minmax(0, 1.2fr) minmax(0, 1fr) 8rem;
@@ -56,6 +64,7 @@
 }
 .grade {
   font-weight: 800;
+  white-space: nowrap;
 }
 .grade span {
   font-weight: 500;
@@ -83,4 +92,11 @@
 .price s {
   font-size: var(--t-xs);
   color: var(--ink-3);
+}
+
+@media (max-width: 35.99rem) {
+  .price {
+    justify-items: start;
+    margin-top: 0.15rem;
+  }
 }

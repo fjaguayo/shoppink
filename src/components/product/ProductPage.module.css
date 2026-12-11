@@ -1,7 +1,7 @@
 .page {
   display: grid;
   gap: var(--s-6);
-  padding-block: var(--s-5) var(--s-8);
+  padding-block: var(--s-5) var(--s-6);
 }
 .top {
   display: grid;
@@ -45,6 +45,13 @@
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--bg);
+}
+/* En móvil la imagen no ocupa toda la primera pantalla: el precio se ve antes */
+@media (max-width: 47.99rem) {
+  .stage {
+    aspect-ratio: 4 / 3;
+    padding: 6% 12%;
+  }
 }
 .stage > svg {
   width: 100%;

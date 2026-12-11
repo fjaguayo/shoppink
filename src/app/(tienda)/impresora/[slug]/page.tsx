@@ -69,8 +69,8 @@ export default async function ImpresoraPage({ params }: PageProps<"/impresora/[s
           <div>
             <h2>Compatible</h2>
             <p>
-              Desde <b>{formatEur(minC)}</b>. Misma calidad de impresión en el uso diario, con nuestra garantía: si te da
-              problemas, te lo cambiamos.
+              Desde <b>{formatEur(minC)}</b>. Una alternativa más barata al original. Si dudas entre uno y otro,
+              pregúntanos.
             </p>
           </div>
         </aside>

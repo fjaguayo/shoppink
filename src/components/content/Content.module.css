@@ -1,7 +1,7 @@
 .page {
   display: grid;
   gap: var(--s-6);
-  padding-block: var(--s-5) var(--s-8);
+  padding-block: var(--s-5) var(--s-6);
 }
 .hero {
   display: grid;

@@ -193,8 +193,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               <Icon name="card" size={20} /> Pagas al recogerlo, en el mostrador.
             </li>
             <li>
-              <Icon name="shield" size={20} /> Garantía de {p.warrantyMonths ?? (isRefurb ? 12 : 36)} meses
-              {p.type === "compatible" ? ": si un compatible falla, te lo cambiamos." : "."}
+              <Icon name="shield" size={20} /> Garantía de {p.warrantyMonths ?? (isRefurb ? 12 : 36)} meses.
             </li>
           </ul>
         </div>
