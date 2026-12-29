@@ -25,7 +25,7 @@ npm run dev                 # http://localhost:3000
 | Orden | Qué hace |
 | --- | --- |
 | `npm run db:migrate` | Crea o actualiza las tablas sin tocar los datos. |
-| `npm run db:seed` | **Borra todo** y regenera el catálogo de demo: 63 productos, 101 impresoras compatibles, las dos tiendas, el banner, los planes de fotocopiadora, 5 solicitudes de ejemplo y el usuario del panel. |
+| `npm run db:seed` | **Borra todo** y regenera el catálogo de demo: 63 productos, 101 impresoras compatibles, las dos tiendas, el banner, 4 solicitudes de ejemplo y el usuario del panel. |
 
 Los datos del seed están en `src/db/seed-data.ts`: para cambiar productos, precios o stock de la demo, edita ese archivo y vuelve a ejecutar `npm run db:seed`.
 
@@ -72,7 +72,7 @@ Se crean con `npm run db:seed`. Para otras credenciales, define `ADMIN_USER` y `
 | Pantalla | Para qué |
 | --- | --- |
 | Resumen | Solicitudes sin atender, productos agotados o que faltan en una tienda. |
-| Reservas y solicitudes | Bandeja de todo lo que llega desde la web: reservas, consultas, contacto y fotocopiadoras. Estado (nueva, en curso, lista para recoger, cerrada) y notas internas. |
+| Reservas y solicitudes | Bandeja de todo lo que llega desde la web: reservas, consultas y contacto. Estado (nueva, en curso, lista para recoger, cerrada) y notas internas. |
 | Productos | Tabla con edición rápida de precio, oferta y stock por tienda (se guarda al salir de la casilla), visible y destacado. Duplicar y borrar (con confirmación). |
 | Ficha de producto | Todos los datos, impresoras compatibles (con buscador y alta de impresoras nuevas) y fotos arrastrando. Las fotos se reducen en el navegador antes de subirse. |
 | Categorías y marcas | Crear, renombrar y borrar. No deja borrar lo que está en uso. |

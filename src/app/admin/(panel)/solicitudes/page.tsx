@@ -7,7 +7,7 @@ import r from "@/components/admin/requests.module.css";
 export const metadata = { title: "Reservas y solicitudes" };
 
 const STATUSES = [["", "Pendientes"], ["nueva", "Nuevas"], ["en-curso", "En curso"], ["lista", "Listas para recoger"], ["cerrada", "Cerradas"], ["todas", "Todas"]] as const;
-const KINDS = [["", "Todo"], ["reserva", "Reservas"], ["consulta", "Consultas"], ["contacto", "Contacto"], ["fotocopiadora", "Fotocopiadoras"]] as const;
+const KINDS = [["", "Todo"], ["reserva", "Reservas"], ["consulta", "Consultas"], ["contacto", "Contacto"]] as const;
 
 export default async function Solicitudes({ searchParams }: PageProps<"/admin/solicitudes">) {
   const sp = await searchParams;
@@ -27,7 +27,7 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
       <div className={s.head}>
         <div>
           <h1>Reservas y solicitudes</h1>
-          <p>Todo lo que llega desde la web: reservas para recoger, consultas, contacto y presupuestos de fotocopiadora.</p>
+          <p>Todo lo que llega desde la web: reservas para recoger, consultas y mensajes de contacto.</p>
         </div>
       </div>
       <nav className={r.tabs} aria-label="Estado">

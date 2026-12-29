@@ -9,7 +9,6 @@ export const NAV = [
   { href: "/informatica", label: "Informática" },
   { href: "/otros-productos", label: "Otros productos" },
   { href: "/reacondicionados", label: "Reacondicionados" },
-  { href: "/alquiler-fotocopiadoras", label: "Alquiler de fotocopiadoras" },
   { href: "/nosotros", label: "Nosotros" },
   { href: "/contacto", label: "Contacto" },
 ];

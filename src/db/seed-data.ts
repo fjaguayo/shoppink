@@ -198,40 +198,9 @@ export const PRODUCTS: SeedProduct[] = [
   { ref: "RC-IPAD9-64", name: "Apple iPad 10,2\" 9.ª generación 64 GB WiFi", cat: "moviles-reacondicionados", brand: "Apple", price: 229, grade: "A", battery: 92, warranty: 12, condition: "Como nuevo.", stock: [2, 0], art: "phone" },
 ];
 
-export const COPIER_PLANS = [
-  {
-    name: "Básico B/N",
-    monthlyCents: 3500,
-    includedPages: 1000,
-    extraPageMils: 12,
-    colorExtraPageMils: null,
-    features: ["Multifunción láser monocromo A4", "1.000 copias al mes incluidas", "Tóner y mantenimiento incluidos", "Asistencia en 24-48 h laborables"],
-    highlighted: false,
-  },
-  {
-    name: "Oficina Color",
-    monthlyCents: 6900,
-    includedPages: 2000,
-    extraPageMils: 10,
-    colorExtraPageMils: 60,
-    features: ["Multifunción color A4/A3", "2.000 copias B/N al mes incluidas", "Escáner a correo y carpeta", "Tóner y mantenimiento incluidos", "Asistencia en 24 h laborables"],
-    highlighted: true,
-  },
-  {
-    name: "Empresa",
-    monthlyCents: 12900,
-    includedPages: 5000,
-    extraPageMils: 8,
-    colorExtraPageMils: 50,
-    features: ["Multifunción color de alta velocidad", "5.000 copias B/N al mes incluidas", "Finalizador y grapadora", "Equipo de sustitución si hay avería", "Revisión preventiva trimestral"],
-    highlighted: false,
-  },
-];
-
 export const DEMO_REQUESTS = [
   { kind: "reserva", status: "nueva", name: "Carmen Ruiz", phone: "600 11 22 33", store: "fuengirola", contactPreference: "whatsapp", message: "Paso el jueves por la mañana.", items: [["C-HP305XL-BK", 2]] },
   { kind: "reserva", status: "lista", name: "John Miller", phone: "611 22 33 44", store: "marbella", contactPreference: "telefono", message: null, items: [["C-EP603XL-PK4", 1]] },
   { kind: "consulta", status: "nueva", name: "Antonio Gómez", phone: "622 33 44 55", store: "fuengirola", contactPreference: "telefono", message: "¿Os llegará el tóner compatible TN-2420 esta semana?", items: [["C-TN2420", 1]] },
-  { kind: "fotocopiadora", status: "en-curso", name: "Laura Fernández", phone: "633 44 55 66", email: "laura@ejemplo.com", store: "marbella", contactPreference: "email", message: "Somos una gestoría con 6 puestos.", meta: { empresa: "Gestoría Ejemplo S.L.", plan: "Oficina Color", volumen: "Unas 2.500 copias al mes" } },
   { kind: "contacto", status: "cerrada", name: "Pedro Martín", email: "pedro@ejemplo.com", store: null, contactPreference: "email", message: "¿Recogéis cartuchos vacíos para reciclar?" },
 ] as const;

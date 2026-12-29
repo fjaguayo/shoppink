@@ -393,4 +393,3 @@ export const getBrands = (printerOnly = false) =>
     .where(printerOnly ? eq(t.brands.isPrinterBrand, true) : undefined)
     .orderBy(asc(t.brands.sortOrder));
 
-export const getCopierPlans = () => db.select().from(t.copierPlans).orderBy(asc(t.copierPlans.sortOrder));
