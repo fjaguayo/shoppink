@@ -5,6 +5,7 @@ import { saveProduct, findPrinters, createPrinter, type Result } from "@/lib/adm
 import type { getAdminProduct } from "@/lib/admin/queries";
 import type { Brand, Category } from "@/db/schema";
 import { SECTION_LABEL } from "@/lib/admin/labels";
+import { SHOW_PRICES } from "@/lib/shop";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui/ui";
 import { Icon } from "@/components/ui/Icon";
 import { ImageManager } from "./ImageManager";
@@ -130,7 +131,8 @@ export function ProductForm({
             <div className={f.form}>
               <div className={`${f.cols} ${f.cols3}`}>
                 <Field id="supplyType" label="Tipo">
-                  <Select id="supplyType" name="supplyType" defaultValue={product?.supplyType ?? "original"}>
+                  <Select id="supplyType" name="supplyType" defaultValue={product ? (product.supplyType ?? "") : "original"}>
+                    <option value="">Sin indicar</option>
                     <option value="original">Original</option>
                     <option value="compatible">Compatible</option>
                   </Select>
@@ -159,7 +161,8 @@ export function ProductForm({
             <div className={f.form}>
               <div className={f.cols}>
                 <Field id="grade" label="Grado" hint="A: como nuevo · B: marcas leves · C: marcas visibles">
-                  <Select id="grade" name="grade" defaultValue={product?.grade ?? "A"}>
+                  <Select id="grade" name="grade" defaultValue={product ? (product.grade ?? "") : "A"}>
+                    <option value="">Sin indicar</option>
                     <option value="A">A · Como nuevo</option>
                     <option value="B">B · Marcas leves</option>
                     <option value="C">C · Marcas visibles</option>
@@ -216,7 +219,7 @@ export function ProductForm({
       </div>
 
       <aside className={s.side}>
-        <fieldset className={f.fieldset}>
+        {SHOW_PRICES && <fieldset className={f.fieldset}>
           <legend className={f.legend}>Precio</legend>
           <div className={f.form}>
             <Field id="price" label="Precio con IVA" error={err.price}>
@@ -237,7 +240,7 @@ export function ProductForm({
               </p>
             )}
           </div>
-        </fieldset>
+        </fieldset>}
 
         <fieldset className={f.fieldset}>
           <legend className={f.legend}>Stock</legend>
@@ -267,10 +270,17 @@ export function ProductForm({
               </span>
             </label>
             <label className={f.check}>
+              <input type="checkbox" name="onOrder" defaultChecked={product?.onOrder ?? false} />
+              <span>
+                Se puede reservar por encargo
+                <small>Aunque no haya en tienda: lo pedís al proveedor cuando llega la reserva.</small>
+              </span>
+            </label>
+            <label className={f.check}>
               <input type="checkbox" name="featured" defaultChecked={product?.featured ?? false} />
               <span>
                 Destacado en portada
-                <small>Sale en «Destacados y ofertas».</small>
+                <small>Sale en «Destacados».</small>
               </span>
             </label>
           </div>

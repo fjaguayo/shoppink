@@ -9,6 +9,7 @@ import { ButtonLink, Notice, formatEur } from "../ui/ui";
 import { ContactPreference, FormError, Honeypot, PrivacyCheck, SubmitButton, TextAreaField, TextField } from "../forms/FormKit";
 import { submitReservation } from "@/lib/actions/public";
 import { initialState, type FormState } from "@/lib/forms";
+import { SHOW_PRICES } from "@/lib/shop";
 import s from "./ReservationView.module.css";
 
 export type StoreOption = {
@@ -21,7 +22,7 @@ export type StoreOption = {
   whatsapp: string | null;
 };
 
-type Live = { id: number; price: number; stock: Record<string, number> };
+type Live = { id: number; price: number; onOrder: boolean; stock: Record<string, number> };
 
 export function ReservationView({ stores }: { stores: StoreOption[] }) {
   const cart = useCart();
@@ -91,7 +92,8 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
               <b>Lo preparamos.</b> Comprobamos el stock y lo apartamos a tu nombre en {st?.name ?? "la tienda"}.
             </li>
             <li>
-              <b>Te avisamos.</b> Te llamamos o escribimos cuando esté listo. Si falta algo, te decimos cuándo llega.
+              <b>Te avisamos.</b> Te llamamos o escribimos para confirmarte {SHOW_PRICES ? "que está listo" : "el precio y cuándo lo tienes"}. Si hay que
+              pedirlo, te decimos cuándo llega.
             </li>
             <li>
               <b>Pasas a recogerlo.</b> Pagas en el mostrador al recogerlo, sin pagos por adelantado.
@@ -103,13 +105,15 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
                 <span>
                   {i.qty} × {i.name}
                 </span>
-                <b>{formatEur(i.qty * i.price)}</b>
+                {SHOW_PRICES && <b>{formatEur(i.qty * i.price)}</b>}
               </p>
             ))}
-            <p className={s.summaryTotal}>
-              <span>Total a pagar en tienda</span>
-              <b>{formatEur(done.total)}</b>
-            </p>
+            {SHOW_PRICES && (
+              <p className={s.summaryTotal}>
+                <span>Total a pagar en tienda</span>
+                <b>{formatEur(done.total)}</b>
+              </p>
+            )}
           </div>
           {st && (
             <p className={s.storeLine}>
@@ -144,8 +148,8 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
             <ButtonLink href="/tinta-y-toner" icon="drop">
               Ver tinta y tóner
             </ButtonLink>
-            <ButtonLink href="/ofertas" variant="secondary">
-              Ver ofertas
+            <ButtonLink href={SHOW_PRICES ? "/ofertas" : "/informatica"} variant="secondary">
+              {SHOW_PRICES ? "Ver ofertas" : "Ver informática"}
             </ButtonLink>
           </div>
         </div>
@@ -175,7 +179,7 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
           )}
           <ul className={s.lines}>
             {lines.map((l) => {
-              const changed = live && Math.abs(live[l.id].price - cart.items.find((i) => i.id === l.id)!.price) > 0.001;
+              const changed = SHOW_PRICES && live && Math.abs(live[l.id].price - cart.items.find((i) => i.id === l.id)!.price) > 0.001;
               return (
                 <li key={l.id} className={s.line}>
                   <div className={s.thumb}>
@@ -191,10 +195,13 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
                       {l.name}
                     </Link>
                     <p className={s.lineRef}>
-                      Ref. {l.ref} · {formatEur(l.price)} / ud.
+                      Ref. {l.ref}
+                      {SHOW_PRICES && <> · {formatEur(l.price)} / ud.</>}
                     </p>
                     {changed && <p className={s.changed}>El precio ha cambiado desde que lo añadiste.</p>}
-                    {live && (
+                    {live && live[l.id].onOrder && !Object.values(live[l.id].stock).some((q) => q > 0) ? (
+                      <p className={s.lineStock}>Por encargo: te confirmamos cuándo llega</p>
+                    ) : live && (
                       <p className={s.lineStock}>
                         {stores.map((st) => {
                           const q = live[l.id]?.stock[st.slug] ?? 0;
@@ -216,7 +223,7 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
                       <Icon name="plus" size={16} />
                     </button>
                   </div>
-                  <p className={s.lineTotal}>{formatEur(l.price * l.qty)}</p>
+                  {SHOW_PRICES && <p className={s.lineTotal}>{formatEur(l.price * l.qty)}</p>}
                   <button type="button" className={s.remove} onClick={() => cart.remove(l.id)} aria-label={`Quitar ${l.name} de la reserva`}>
                     <Icon name="close" size={18} />
                   </button>
@@ -228,9 +235,11 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
             <span>
               Total ({count} {count === 1 ? "producto" : "productos"})
             </span>
-            <b>{formatEur(total)}</b>
+            {SHOW_PRICES && <b>{formatEur(total)}</b>}
           </div>
-          <p className={s.vat}>IVA incluido. Se paga al recogerlo, en la tienda.</p>
+          <p className={s.vat}>
+            {SHOW_PRICES ? "IVA incluido. Se paga al recogerlo, en la tienda." : "Te confirmamos el precio antes de preparar nada. Se paga al recogerlo, en la tienda."}
+          </p>
         </section>
 
         <section aria-labelledby="h-form" className={s.formBox}>
@@ -286,8 +295,8 @@ export function ReservationView({ stores }: { stores: StoreOption[] }) {
             <ContactPreference state={state} idPrefix="reserva" />
             <PrivacyCheck state={state} idPrefix="reserva" />
             <Honeypot />
-            <SubmitButton pendingText="Enviando reserva…">Enviar reserva · {formatEur(total)}</SubmitButton>
-            <p className={s.fine}>No se cobra nada ahora. Te confirmamos la reserva por teléfono o mensaje.</p>
+            <SubmitButton pendingText="Enviando reserva…">{SHOW_PRICES ? `Enviar reserva · ${formatEur(total)}` : "Enviar reserva"}</SubmitButton>
+            <p className={s.fine}>No se cobra nada ahora. Te confirmamos la reserva por teléfono o mensaje{SHOW_PRICES ? "" : ", con el precio"}.</p>
           </form>
         </section>
       </div>

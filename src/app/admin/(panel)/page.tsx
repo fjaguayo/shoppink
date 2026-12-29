@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { dashboard } from "@/lib/admin/queries";
 import { KIND_LABEL, STATUS_LABEL, fmtDate } from "@/lib/admin/labels";
+import { SHOW_PRICES } from "@/lib/shop";
 import { ButtonLink } from "@/components/ui/ui";
 import s from "@/components/admin/admin.module.css";
 
@@ -26,13 +27,20 @@ export default async function AdminHome() {
           <span>Solicitudes sin atender</span>
         </Link>
         <Link href="/admin/productos?ver=agotados" className={s.stat}>
-          <b>{d.soldOut.length}</b>
+          <b>{d.soldOut}</b>
           <span>Agotados en las dos tiendas</span>
         </Link>
-        <Link href="/admin/productos?ver=ofertas" className={s.stat}>
-          <b>{d.offers}</b>
-          <span>Productos en oferta</span>
-        </Link>
+        {SHOW_PRICES ? (
+          <Link href="/admin/productos?ver=ofertas" className={s.stat}>
+            <b>{d.offers}</b>
+            <span>Productos en oferta</span>
+          </Link>
+        ) : (
+          <Link href="/admin/productos" className={s.stat}>
+            <b>{d.onOrder}</b>
+            <span>Se pueden reservar por encargo</span>
+          </Link>
+        )}
         <Link href="/admin/productos" className={s.stat}>
           <b>{d.total}</b>
           <span>Productos{d.hidden ? ` (${d.hidden} ocultos)` : ""}</span>
@@ -70,17 +78,15 @@ export default async function AdminHome() {
             <h2 id="rep">Para reponer</h2>
             <Link href="/admin/productos?ver=sin-stock">Ver en la tabla</Link>
           </div>
-          {d.soldOut.length + d.low.length === 0 ? (
-            <p className={s.empty}>Hay stock de todo en las dos tiendas.</p>
+          {d.restock.length === 0 ? (
+            <p className={s.empty}>Nada que reponer.</p>
           ) : (
             <ul className={s.rows}>
-              {[...d.soldOut, ...d.low].slice(0, 8).map((p) => (
+              {d.restock.map((p) => (
                 <li key={p.id}>
                   <Link href={`/admin/productos/${p.id}`}>{p.name}</Link>
                   <span className={s.muted} style={{ whiteSpace: "nowrap" }}>
-                    {p.stock.every((x) => x.qty === 0)
-                      ? "Agotado"
-                      : `Falta en ${d.stores.filter((st) => p.stock.find((x) => x.storeId === st.id)?.qty === 0).map((st) => st.name).join(", ")}`}
+                    {p.missing.length === p.stores ? "Agotado" : `Falta en ${p.missing.join(", ")}`}
                   </span>
                 </li>
               ))}

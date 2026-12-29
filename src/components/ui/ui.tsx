@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHOW_PRICES } from "@/lib/shop";
 import { Icon, type IconName } from "./Icon";
 import s from "./ui.module.css";
 
@@ -75,6 +76,7 @@ export function Price({
   was?: number | null;
   size?: "sm" | "md" | "lg";
 }) {
+  if (!SHOW_PRICES || price <= 0) return null;
   const onSale = !!was && was > price;
   const [int, dec] = price.toFixed(2).split(".");
   return (
@@ -126,6 +128,15 @@ export function StockList({ stock, compact = false }: { stock: StoreStock[]; com
         );
       })}
     </ul>
+  );
+}
+
+/** Artículo que no está en tienda pero se puede pedir al proveedor. */
+export function OnOrder() {
+  return (
+    <p className={s.onOrder}>
+      <Icon name="refresh" size={16} /> Por encargo, lo recoges en tienda
+    </p>
   );
 }
 

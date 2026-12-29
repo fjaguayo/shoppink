@@ -57,7 +57,7 @@ export function Footer({ stores }: { stores: Store[] }) {
             <Link href="/recogida-pago-y-garantia">Recogida, pago y garantía</Link>
           </li>
         </ul>
-        <p>Versión demo: precios y stock de ejemplo</p>
+        <p>Los precios se confirman al preparar la reserva</p>
       </div>
     </footer>
   );

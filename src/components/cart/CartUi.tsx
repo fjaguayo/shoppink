@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { useCart, type CartItem } from "./CartProvider";
 import { Icon } from "../ui/Icon";
 import { Button, formatEur } from "../ui/ui";
+import { SHOW_PRICES } from "@/lib/shop";
 import s from "./CartUi.module.css";
 
 /** Acceso a la reserva en la cabecera, con el número de unidades. */
@@ -129,7 +130,8 @@ export function CartToast() {
             <p className={s.title}>Añadido a tu reserva</p>
             <p className={s.name}>{lastAdded.name}</p>
             <p className={s.sum}>
-              {count} {count === 1 ? "producto" : "productos"} · {formatEur(total)}
+              {count} {count === 1 ? "producto" : "productos"}
+              {SHOW_PRICES && <> · {formatEur(total)}</>}
             </p>
           </div>
           <div className={s.actions}>

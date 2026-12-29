@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ProductView } from "@/lib/catalog";
 import { ProductArt } from "../product/ProductArt";
 import { formatEur } from "../ui/ui";
+import { SHOW_PRICES } from "@/lib/shop";
 import s from "./RefurbList.module.css";
 
 const GRADE_TEXT = { A: "como nuevo", B: "marcas leves", C: "marcas visibles" } as const;
@@ -31,10 +32,12 @@ export function RefurbList({ items }: { items: ProductView[] }) {
               {p.batteryHealth != null && <span>Batería {p.batteryHealth} %</span>}
               <span>Garantía {p.warrantyMonths ?? 12} meses</span>
             </span>
-            <span className={s.price}>
-              {p.was && <s>{formatEur(p.was)}</s>}
-              <b>{formatEur(p.price)}</b>
-            </span>
+            {SHOW_PRICES && p.price > 0 && (
+              <span className={s.price}>
+                {p.was && <s>{formatEur(p.was)}</s>}
+                <b>{formatEur(p.price)}</b>
+              </span>
+            )}
           </Link>
         </li>
       ))}

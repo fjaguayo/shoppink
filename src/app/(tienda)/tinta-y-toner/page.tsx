@@ -5,14 +5,14 @@ import { pageMeta } from "@/lib/site";
 const CONFIG: CatalogConfig = {
   path: "/tinta-y-toner",
   title: "Tinta y tóner",
-  intro: "Cartuchos y tóner originales y compatibles para HP, Canon, Epson, Brother, Samsung y Lexmark. Filtra por tu impresora y verás solo lo que le sirve, con el stock de cada tienda.",
+  intro: "Cartuchos y tóner originales y compatibles para HP, Canon, Epson, Brother, Samsung y Lexmark. Filtra por tu impresora y verás lo que le sirve.",
   section: "tinta-y-toner",
   facets: ["impresora", "cat", "tipo", "marca", "color"],
 };
 
 export const metadata = pageMeta({
   title: CONFIG.title,
-  description: "Cartuchos de tinta y tóner originales y compatibles con precio y stock por tienda en Fuengirola y Marbella.",
+  description: "Cartuchos de tinta y tóner originales y compatibles para reservar y recoger en Fuengirola y Marbella.",
   path: CONFIG.path,
 });
 

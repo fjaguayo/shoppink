@@ -291,6 +291,14 @@
   height: 0.75rem;
 }
 
+.onOrder {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--t-xs);
+  color: var(--ink-2, inherit);
+}
+
 /* ================= Formularios ================= */
 .field {
   display: grid;

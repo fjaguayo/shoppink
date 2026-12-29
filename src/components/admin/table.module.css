@@ -246,3 +246,21 @@
     transition: none;
   }
 }
+
+.go {
+  border: 0;
+  background: none;
+  font-weight: 700;
+  color: var(--ink);
+}
+.go:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}

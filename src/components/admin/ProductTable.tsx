@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import type { AdminProduct } from "@/lib/admin/queries";
 import { quickUpdate, duplicateProduct, deleteProduct } from "@/lib/admin/actions";
 import { SECTION_LABEL } from "@/lib/admin/labels";
-import { normalize } from "@/lib/slug";
+import { SHOW_PRICES } from "@/lib/shop";
 import { ProductArt, type ArtKind, type InkColor } from "@/components/product/ProductArt";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "./AdminToast";
@@ -28,51 +29,66 @@ const VIEWS = [
 const euros = (c: number | null) => (c == null ? "" : (c / 100).toFixed(2).replace(".", ","));
 const INK_MAP: Record<string, InkColor> = { black: "black", cyan: "cyan", magenta: "magenta", yellow: "yellow", tricolor: "tricolor", "photo-black": "black", multipack: "tricolor" };
 
+type Filter = { q: string; cat: string; view: string };
+
 export function ProductTable({
   rows,
   stores,
   categories,
-  initialView,
+  filter,
+  total,
+  page,
+  pages,
 }: {
   rows: Row[];
   stores: Store[];
   categories: { id: number; name: string; section: string }[];
-  initialView: string;
+  filter: Filter;
+  total: number;
+  page: number;
+  pages: number;
 }) {
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState("");
-  const [view, setView] = useState(initialView);
+  const router = useRouter();
+  const [q, setQ] = useState(filter.q);
   const [confirm, setConfirm] = useState<Row | null>(null);
   const [busy, start] = useTransition();
 
-  const list = useMemo(() => {
-    const nq = normalize(q.trim());
-    return rows.filter((p) => {
-      if (nq && !normalize(`${p.name} ${p.ref} ${p.brand ?? ""}`).includes(nq)) return false;
-      if (cat && String(p.categoryId) !== cat && p.section !== cat) return false;
-      const out = p.stock.every((x) => x.qty === 0);
-      if (view === "agotados" && !out) return false;
-      if (view === "sin-stock" && !p.stock.some((x) => x.qty === 0)) return false;
-      if (view === "ofertas" && !(p.salePriceCents != null && p.salePriceCents < p.priceCents)) return false;
-      if (view === "destacados" && !p.featured) return false;
-      if (view === "ocultos" && !p.hidden) return false;
-      return true;
-    });
-  }, [rows, q, cat, view]);
+  // El filtrado lo hace el servidor: con miles de productos no cabe todo en el navegador
+  const href = (f: Partial<Filter> & { page?: number }) => {
+    const n = { ...filter, ...f };
+    const p = new URLSearchParams();
+    if (n.q) p.set("q", n.q);
+    if (n.cat) p.set("cat", n.cat);
+    if (n.view) p.set("ver", n.view);
+    if (n.page && n.page > 1) p.set("pagina", String(n.page));
+    return p.size ? `/admin/productos?${p}` : "/admin/productos";
+  };
+  const go = (f: Partial<Filter>) => start(() => router.push(href({ q: q.trim(), ...f })));
 
   const sections = Object.entries(SECTION_LABEL);
 
   return (
     <>
-      <div className={s.filters} role="search" aria-label="Filtrar productos">
+      <form
+        className={s.filters}
+        role="search"
+        aria-label="Filtrar productos"
+        onSubmit={(e) => {
+          e.preventDefault();
+          go({});
+        }}
+      >
         <label className={s.search}>
           <span className="sr-only">Buscar por nombre, referencia o marca</span>
           <Icon name="search" size={18} />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, referencia o marca" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, referencia o marca" enterKeyHint="search" />
+          <button type="submit" className={s.go}>
+            Buscar
+          </button>
         </label>
         <label className={s.sel}>
           <span className="sr-only">Categoría</span>
-          <select value={cat} onChange={(e) => setCat(e.target.value)}>
+          <select value={filter.cat} onChange={(e) => go({ cat: e.target.value })}>
             <option value="">Todas las categorías</option>
             {sections.map(([sec, label]) => (
               <optgroup key={sec} label={label}>
@@ -89,16 +105,16 @@ export function ProductTable({
           </select>
         </label>
         <div className={s.views} role="group" aria-label="Mostrar">
-          {VIEWS.map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+          {VIEWS.filter(([v]) => SHOW_PRICES || v !== "ofertas").map(([v, label]) => (
+            <button key={v} type="button" aria-pressed={filter.view === v} onClick={() => go({ view: v })}>
               {label}
             </button>
           ))}
         </div>
-      </div>
+      </form>
 
       <p className={s.count} aria-live="polite">
-        {list.length === rows.length ? `${rows.length} productos` : `${list.length} de ${rows.length} productos`}
+        {busy ? "Buscando…" : `${total.toLocaleString("es-ES")} ${total === 1 ? "producto" : "productos"}${pages > 1 ? ` · página ${page} de ${pages}` : ""}`}
       </p>
 
       <div className={a.tableWrap} tabIndex={0} role="region" aria-label="Tabla de productos">
@@ -106,12 +122,16 @@ export function ProductTable({
           <thead>
             <tr>
               <th scope="col">Producto</th>
-              <th scope="col" className={a.num}>
-                Precio
-              </th>
-              <th scope="col" className={a.num}>
-                Oferta
-              </th>
+              {SHOW_PRICES && (
+                <>
+                  <th scope="col" className={a.num}>
+                    Precio
+                  </th>
+                  <th scope="col" className={a.num}>
+                    Oferta
+                  </th>
+                </>
+              )}
               {stores.map((st) => (
                 <th key={st.id} scope="col" className={a.num}>
                   Stock
@@ -127,7 +147,7 @@ export function ProductTable({
             </tr>
           </thead>
           <tbody>
-            {list.map((p) => (
+            {rows.map((p) => (
               <tr key={p.id} className={p.hidden ? a.isHidden : undefined}>
                 <th scope="row" className={s.prod}>
                   <span className={`${s.thumb} ${a.thumb}`} aria-hidden="true">
@@ -142,16 +162,21 @@ export function ProductTable({
                     <Link href={`/admin/productos/${p.id}`}>{p.name}</Link>
                     <span className={s.meta}>
                       {p.ref} · {p.category}
+                      {p.onOrder && " · por encargo"}
                       {p.hidden && <b> · Oculto</b>}
                     </span>
                   </span>
                 </th>
-                <td className={a.num}>
-                  <Cell id={p.id} field="price" value={euros(p.priceCents)} label={`Precio de ${p.name}`} suffix="€" />
-                </td>
-                <td className={a.num}>
-                  <Cell id={p.id} field="sale" value={euros(p.salePriceCents)} label={`Precio de oferta de ${p.name}`} suffix="€" placeholder="—" />
-                </td>
+                {SHOW_PRICES && (
+                  <>
+                    <td className={a.num}>
+                      <Cell id={p.id} field="price" value={euros(p.priceCents)} label={`Precio de ${p.name}`} suffix="€" />
+                    </td>
+                    <td className={a.num}>
+                      <Cell id={p.id} field="sale" value={euros(p.salePriceCents)} label={`Precio de oferta de ${p.name}`} suffix="€" placeholder="—" />
+                    </td>
+                  </>
+                )}
                 {stores.map((st) => {
                   const qty = p.stock.find((x) => x.storeId === st.id)?.qty ?? 0;
                   return (
@@ -190,9 +215,9 @@ export function ProductTable({
                 </td>
               </tr>
             ))}
-            {list.length === 0 && (
+            {rows.length === 0 && (
               <tr>
-                <td colSpan={6 + stores.length} className={a.empty}>
+                <td colSpan={(SHOW_PRICES ? 6 : 4) + stores.length} className={a.empty}>
                   No hay productos con estos filtros.
                 </td>
               </tr>
@@ -200,6 +225,16 @@ export function ProductTable({
           </tbody>
         </table>
       </div>
+
+      {pages > 1 && (
+        <nav className={s.pager} aria-label="Páginas">
+          {page > 1 && <Link href={href({ page: page - 1 })}>Anterior</Link>}
+          <span>
+            Página {page} de {pages}
+          </span>
+          {page < pages && <Link href={href({ page: page + 1 })}>Siguiente</Link>}
+        </nav>
+      )}
 
       <ConfirmDialog
         open={!!confirm}

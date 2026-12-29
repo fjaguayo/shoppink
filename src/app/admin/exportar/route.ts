@@ -24,7 +24,10 @@ export async function GET() {
       .innerJoin(t.brands, eq(t.printers.brandId, t.brands.id)),
   ]);
   const storeId = (slug: string) => stores.find((s) => s.slug === slug)?.id;
-  const qty = (pid: number, slug: string) => String(stock.find((s) => s.productId === pid && s.storeId === storeId(slug))?.qty ?? 0);
+  const stockOf = new Map(stock.map((s) => [`${s.productId}|${s.storeId}`, s.qty]));
+  const qty = (pid: number, slug: string) => String(stockOf.get(`${pid}|${storeId(slug)}`) ?? 0);
+  const printersOf = new Map<number, string[]>();
+  for (const x of pp) printersOf.set(x.productId, [...(printersOf.get(x.productId) ?? []), `${x.brand} ${x.model}`]);
   const rows = products.map(({ p, cat, brand }) => [
     String(p.id),
     p.ref,
@@ -43,10 +46,7 @@ export async function GET() {
     p.warrantyMonths != null ? String(p.warrantyMonths) : "",
     p.featured ? "sí" : "no",
     p.hidden ? "no" : "sí",
-    pp
-      .filter((x) => x.productId === p.id)
-      .map((x) => `${x.brand} ${x.model}`)
-      .join(" | "),
+    (printersOf.get(p.id) ?? []).join(" | "),
     p.description ?? "",
   ]);
   const date = new Date().toISOString().slice(0, 10);

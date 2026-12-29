@@ -16,6 +16,9 @@ export interface FileStorage {
   url(key: string): string;
 }
 
+/** URL para <img src>. Las fotos de proveedor se guardan como enlace completo y se usan tal cual. */
+export const imageUrl = (key: string) => (/^https:\/\//.test(key) ? key : storage().url(key));
+
 let instance: FileStorage | null = null;
 
 export function storage(): FileStorage {

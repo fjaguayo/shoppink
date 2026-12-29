@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ProductArt, modelCode, type ArtKind, type InkColor } from "./ProductArt";
-import { Badge, ButtonLink, Grade, Price, StockList, type StoreStock } from "../ui/ui";
+import { Badge, ButtonLink, Grade, OnOrder, Price, StockList, type StoreStock } from "../ui/ui";
 import { AddToCartButton } from "../cart/CartUi";
+import { SHOW_PRICES } from "@/lib/shop";
 import s from "./ProductCard.module.css";
 
 export type CardProduct = {
@@ -18,6 +19,9 @@ export type CardProduct = {
   stock: StoreStock[];
   yieldPages?: number;
   grade?: "A" | "B" | "C";
+  refurb?: boolean;
+  /** Se puede reservar aunque no haya en tienda */
+  onOrder?: boolean;
   spec?: string;
   /** Primera foto subida, si la hay */
   image?: string;
@@ -25,10 +29,11 @@ export type CardProduct = {
 
 export function ProductCard({ p }: { p: CardProduct }) {
   const total = p.stock.reduce((a, b) => a + b.qty, 0);
-  const onSale = !!p.was && p.was > p.price;
+  const onSale = SHOW_PRICES && !!p.was && p.was > p.price;
+  const canReserve = total > 0 || !!p.onOrder;
   const pct = onSale ? Math.round((1 - p.price / p.was!) * 100) : 0;
   return (
-    <article className={`${s.card} ${total === 0 ? s.soldOut : ""}`}>
+    <article className={`${s.card} ${!canReserve ? s.soldOut : ""}`}>
       <div className={s.media}>
         {p.image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -39,7 +44,7 @@ export function ProductCard({ p }: { p: CardProduct }) {
         <div className={s.badges}>
           {onSale && <Badge tone="offer">−{pct} %</Badge>}
           {p.type && <Badge tone={p.type}>{p.type === "original" ? "Original" : "Compatible"}</Badge>}
-          {p.grade && <Badge tone="refurb">Reacondicionado</Badge>}
+          {p.refurb && <Badge tone="refurb">Reacondicionado</Badge>}
         </div>
       </div>
 
@@ -61,8 +66,8 @@ export function ProductCard({ p }: { p: CardProduct }) {
 
         <div className={s.buy}>
           <Price price={p.price} was={p.was} size="sm" />
-          <StockList stock={p.stock} compact />
-          {total === 0 ? (
+          {total === 0 && p.onOrder ? <OnOrder /> : <StockList stock={p.stock} compact />}
+          {!canReserve ? (
             <ButtonLink href={`/producto/${p.slug}#consultar`} variant="secondary" size="sm" icon="chat" block className={s.cta}>
               Consultar disponibilidad
             </ButtonLink>

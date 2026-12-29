@@ -21,7 +21,7 @@ export default async function CatalogoPage({ searchParams }: PageProps<"/sistema
   await connection();
   const { impresora } = await searchParams;
   const query = typeof impresora === "string" ? impresora : "DeskJet 2720e";
-  const [products, printers] = await Promise.all([listProducts({ includeHidden: true }), searchPrinters(query)]);
+  const [products, printers] = await Promise.all([listProducts({ includeHidden: true }, 300), searchPrinters(query)]);
 
   const bySection = Object.keys(SECTION_NAMES).map((sec) => ({
     sec: sec as Section,
@@ -38,7 +38,7 @@ export default async function CatalogoPage({ searchParams }: PageProps<"/sistema
           <p className="eyebrow">Fase 2 · Datos de demostración</p>
           <h1>Catálogo de demo</h1>
           <p className={s.lede}>
-            Todo lo que hay en la base de datos tras ejecutar <code>npm run db:seed</code>. Página interna de revisión: no
+            Los primeros 300 productos de la base de datos (al empezar, los de <code>npm run db:seed</code>). Página interna de revisión: no
             se enlaza desde la web ni la indexan los buscadores.
           </p>
           <dl className={s.stats}>

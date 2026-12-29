@@ -1,11 +1,12 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNotNull, like, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, like, or, sql, type SQL } from "drizzle-orm";
 import { db, schema as t } from "@/db/client";
 import type { Section } from "@/db/schema";
 import type { CardProduct } from "@/components/product/ProductCard";
 import type { InkColor } from "@/components/product/ProductArt";
+import { SHOW_PRICES } from "./shop";
 import { normalize } from "./slug";
-import { storage } from "./storage";
+import { imageUrl } from "./storage";
 
 /* ---------- Tipos de vista ---------- */
 export type StoreStockView = { storeId: number; store: string; qty: number };
@@ -58,6 +59,7 @@ const baseSelect = {
   artKind: t.products.artKind,
   featured: t.products.featured,
   hidden: t.products.hidden,
+  onOrder: t.products.onOrder,
   categorySlug: t.categories.slug,
   categoryName: t.categories.name,
   section: t.categories.section,
@@ -81,23 +83,19 @@ function baseQuery(where?: SQL, order: SQL[] = [asc(t.products.name)], limit?: n
 async function hydrate(rows: Row[]): Promise<ProductView[]> {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
-  const [stockRows, imageRows] = await Promise.all([
-    db
-      .select({ productId: t.stock.productId, qty: t.stock.qty, storeId: t.stores.id, store: t.stores.name })
-      .from(t.stock)
-      .innerJoin(t.stores, eq(t.stock.storeId, t.stores.id))
-      .where(inArray(t.stock.productId, ids))
-      .orderBy(asc(t.stores.sortOrder)),
+  const [stockRows, stores, imageRows] = await Promise.all([
+    db.select({ productId: t.stock.productId, storeId: t.stock.storeId, qty: t.stock.qty }).from(t.stock).where(inArray(t.stock.productId, ids)),
+    db.select({ storeId: t.stores.id, store: t.stores.name }).from(t.stores).orderBy(asc(t.stores.sortOrder)),
     db
       .select()
       .from(t.productImages)
       .where(inArray(t.productImages.productId, ids))
       .orderBy(asc(t.productImages.sortOrder)),
   ]);
-  const st = storage();
   return rows.map((r): ProductView => {
-    const imgs = imageRows.filter((i) => i.productId === r.id).map((i) => ({ url: st.url(i.storageKey), alt: i.alt }));
-    const stock = stockRows.filter((s) => s.productId === r.id).map(({ storeId, store, qty }) => ({ storeId, store, qty }));
+    const imgs = imageRows.filter((i) => i.productId === r.id).map((i) => ({ url: imageUrl(i.storageKey), alt: i.alt }));
+    // Los artículos de proveedor no tienen fila de stock hasta que la tienda recibe unidades
+    const stock = stores.map((s) => ({ ...s, qty: stockRows.find((x) => x.productId === r.id && x.storeId === s.storeId)?.qty ?? 0 }));
     const sale = r.salePriceCents != null && r.salePriceCents < r.priceCents ? r.salePriceCents : null;
     return {
       id: r.id,
@@ -114,6 +112,8 @@ async function hydrate(rows: Row[]): Promise<ProductView[]> {
       stock,
       yieldPages: r.yieldPages ?? undefined,
       grade: r.grade ?? undefined,
+      refurb: r.section === "reacondicionados",
+      onOrder: r.onOrder,
       spec:
         r.grade && r.batteryHealth != null
           ? `Batería al ${r.batteryHealth} % · Garantía ${r.warrantyMonths ?? 12} meses`
@@ -179,21 +179,24 @@ export async function listProducts(f: ProductFilter = {}, limit?: number) {
   if (f.grade) conds.push(eq(t.products.grade, f.grade));
   if (f.inStock) conds.push(sql`(SELECT COALESCE(SUM(qty),0) FROM ${t.stock} WHERE ${t.stock.productId} = ${t.products.id}) > 0`);
   if (f.q) {
-    // Búsqueda sin acentos ni mayúsculas ("toner" encuentra "Tóner"); se resuelve en memoria
+    // Búsqueda sin acentos ni mayúsculas ("toner" encuentra "Tóner"); se resuelve en memoria.
+    // La descripción cuenta porque en algunos consumibles es donde vienen las impresoras.
     const words = normalize(f.q).split(" ").filter(Boolean);
     const all = await db
-      .select({ id: t.products.id, name: t.products.name, ref: t.products.ref, brand: t.brands.name, cat: t.categories.name })
+      .select({ id: t.products.id, name: t.products.name, ref: t.products.ref, description: t.products.description, brand: t.brands.name, cat: t.categories.name })
       .from(t.products)
       .innerJoin(t.categories, eq(t.products.categoryId, t.categories.id))
-      .leftJoin(t.brands, eq(t.products.brandId, t.brands.id));
+      .leftJoin(t.brands, eq(t.products.brandId, t.brands.id))
+      .where(f.includeHidden ? undefined : eq(t.products.hidden, false));
     const ids = all
       .filter((r) => {
-        const hay = normalize(`${r.name} ${r.ref} ${r.brand ?? ""} ${r.cat}`);
+        const hay = normalize(`${r.name} ${r.ref} ${r.brand ?? ""} ${r.cat} ${r.description ?? ""}`);
         const compact = hay.replace(/ /g, "");
         return words.every((w) => hay.includes(w) || compact.includes(w));
       })
       .map((r) => r.id);
-    conds.push(inArray(t.products.id, ids.length ? ids : [-1]));
+    // Con miles de artículos, una búsqueda amplia pasaría del máximo de variables de SQLite
+    conds.push(sql`${t.products.id} IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`);
   }
   const order: SQL[] =
     f.sort === "precio-asc"
@@ -202,8 +205,107 @@ export async function listProducts(f: ProductFilter = {}, limit?: number) {
         ? [desc(effectivePrice)]
         : f.sort === "nombre"
           ? [asc(t.products.name)]
-          : [desc(t.products.featured), asc(t.categories.sortOrder), asc(t.products.name)];
+          : [desc(t.products.featured), desc(t.products.onOrder), asc(t.categories.sortOrder), asc(t.products.name)];
   return hydrate(await baseQuery(conds.length ? and(...conds) : undefined, order, limit));
+}
+
+/** Lo justo para filtrar, contar y ordenar un apartado entero sin traerse cada ficha. */
+export type ProductIndex = Pick<
+  ProductView,
+  "id" | "name" | "brand" | "brandSlug" | "categorySlug" | "categoryName" | "type" | "inkColor" | "grade" | "featured" | "price" | "was" | "totalStock"
+> & { onOrder: boolean };
+
+export async function listIndex(f: { section?: Section; offers?: boolean }): Promise<ProductIndex[]> {
+  const conds: SQL[] = [eq(t.products.hidden, false)];
+  if (f.section) conds.push(eq(t.categories.section, f.section));
+  if (f.offers) conds.push(sql`${t.products.salePriceCents} < ${t.products.priceCents}`);
+  const [rows, stockRows] = await Promise.all([
+    db
+      .select({
+        id: t.products.id,
+        name: t.products.name,
+        priceCents: t.products.priceCents,
+        salePriceCents: t.products.salePriceCents,
+        supplyType: t.products.supplyType,
+        inkColor: t.products.inkColor,
+        grade: t.products.grade,
+        featured: t.products.featured,
+        onOrder: t.products.onOrder,
+        categorySlug: t.categories.slug,
+        categoryName: t.categories.name,
+        brandName: t.brands.name,
+        brandSlug: t.brands.slug,
+      })
+      .from(t.products)
+      .innerJoin(t.categories, eq(t.products.categoryId, t.categories.id))
+      .leftJoin(t.brands, eq(t.products.brandId, t.brands.id))
+      .where(and(...conds))
+      .orderBy(asc(t.categories.sortOrder), asc(t.products.name)),
+    db
+      .select({ id: t.stock.productId, qty: sql<number>`SUM(${t.stock.qty})` })
+      .from(t.stock)
+      .where(gt(t.stock.qty, 0))
+      .groupBy(t.stock.productId),
+  ]);
+  const qty = new Map(stockRows.map((s) => [s.id, Number(s.qty)]));
+  return rows.map((r) => {
+    const sale = r.salePriceCents != null && r.salePriceCents < r.priceCents ? r.salePriceCents : null;
+    return {
+      id: r.id,
+      name: r.name,
+      brand: r.brandName ?? "",
+      brandSlug: r.brandSlug,
+      categorySlug: r.categorySlug,
+      categoryName: r.categoryName,
+      type: r.supplyType ?? undefined,
+      inkColor: r.inkColor,
+      grade: r.grade ?? undefined,
+      featured: r.featured,
+      onOrder: r.onOrder,
+      price: (sale ?? r.priceCents) / 100,
+      was: sale != null ? r.priceCents / 100 : null,
+      totalStock: qty.get(r.id) ?? 0,
+    };
+  });
+}
+
+/** Fichas completas de estos productos, en el mismo orden. */
+export async function listByIds(ids: number[]) {
+  if (!ids.length) return [];
+  const byId = new Map((await hydrate(await baseQuery(inArray(t.products.id, ids)))).map((p) => [p.id, p]));
+  return ids.map((id) => byId.get(id)).filter((p) => p !== undefined);
+}
+
+/** Cuántos productos visibles hay en cada categoría y desde qué precio (portada). */
+export async function categoryCounts() {
+  return db
+    .select({
+      slug: t.categories.slug,
+      section: t.categories.section,
+      n: sql<number>`COUNT(*)`,
+      minCents: sql<number>`MIN(${effectivePrice})`,
+    })
+    .from(t.products)
+    .innerJoin(t.categories, eq(t.products.categoryId, t.categories.id))
+    .where(eq(t.products.hidden, false))
+    .groupBy(t.categories.id);
+}
+export type CategoryCount = Awaited<ReturnType<typeof categoryCounts>>[number];
+
+/** Reacondicionados de la portada: lo que hay en tienda primero y, si no, lo que se puede encargar. */
+export async function listRefurbForHome(limit = 5) {
+  const stocked = sql`(SELECT COALESCE(SUM(qty),0) FROM ${t.stock} WHERE ${t.stock.productId} = ${t.products.id}) > 0`;
+  return hydrate(
+    await baseQuery(
+      and(
+        eq(t.products.hidden, false),
+        inArray(t.categories.slug, ["portatiles-reacondicionados", "sobremesa-reacondicionados", "moviles-reacondicionados"]),
+        or(stocked, eq(t.products.onOrder, true)),
+      ),
+      [desc(stocked), ...(SHOW_PRICES ? [asc(effectivePrice)] : [desc(t.products.featured), asc(t.categories.sortOrder), asc(t.products.name)])],
+      limit,
+    ),
+  );
 }
 
 export async function listFeatured(limit = 8) {
@@ -290,15 +392,5 @@ export const getBrands = (printerOnly = false) =>
     .from(t.brands)
     .where(printerOnly ? eq(t.brands.isPrinterBrand, true) : undefined)
     .orderBy(asc(t.brands.sortOrder));
-
-/** Precio mínimo "desde" para consumibles, usado en la portada. */
-export async function minPrice(category: string) {
-  const [r] = await db
-    .select({ min: sql<number>`MIN(COALESCE(${t.products.salePriceCents}, ${t.products.priceCents}))` })
-    .from(t.products)
-    .innerJoin(t.categories, eq(t.products.categoryId, t.categories.id))
-    .where(and(eq(t.categories.slug, category), eq(t.products.hidden, false)));
-  return r?.min ? r.min / 100 : null;
-}
 
 export const getCopierPlans = () => db.select().from(t.copierPlans).orderBy(asc(t.copierPlans.sortOrder));

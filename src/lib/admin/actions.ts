@@ -6,6 +6,7 @@ import { and, eq, inArray, like } from "drizzle-orm";
 import { db, schema as t } from "@/db/client";
 import { requireAdmin } from "./auth";
 import { slugify, searchable } from "@/lib/slug";
+import { SHOW_PRICES } from "@/lib/shop";
 import { storage, ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/storage";
 import { ART_KINDS, INK_COLORS, SECTIONS } from "@/db/schema";
 
@@ -81,8 +82,9 @@ export async function duplicateProduct(id: number) {
   await requireAdmin();
   const [p] = await db.select().from(t.products).where(eq(t.products.id, id));
   if (!p) return { ok: false, message: "Ese producto ya no existe." } satisfies Result;
-  const { id: _omit, createdAt: _c, updatedAt: _u, ...rest } = p;
-  void _omit; void _c; void _u;
+  // La copia no es el artículo del proveedor: una tarifa nueva no debe tocarla
+  const { id: _omit, createdAt: _c, updatedAt: _u, source: _s, supplierCode: _sc, ...rest } = p;
+  void _omit; void _c; void _u; void _s; void _sc;
   const name = `${p.name} (copia)`;
   const [n] = await db
     .insert(t.products)
@@ -123,8 +125,9 @@ export async function saveProduct(_: Result | null, fd: FormData): Promise<Resul
   if (!cat) errors.categoryId = "Elige una categoría.";
   const brandId = Number(fd.get("brandId")) || null;
 
+  // Sin precios en la web, el formulario no los pide y se conservan los que hubiera
   const price = parseEuros(fd.get("price"));
-  if (price === undefined || price === null || price === 0) errors.price = "Escribe el precio con IVA, por ejemplo 12,90.";
+  if (SHOW_PRICES && (price === undefined || price === null || price === 0)) errors.price = "Escribe el precio con IVA, por ejemplo 12,90.";
   const sale = parseEuros(fd.get("sale"));
   if (sale === undefined) errors.sale = "Escribe el precio de oferta con números, o déjalo vacío.";
   else if (sale != null && price && sale >= price) errors.sale = "Tiene que ser más bajo que el precio normal.";
@@ -163,8 +166,7 @@ export async function saveProduct(_: Result | null, fd: FormData): Promise<Resul
     description: str(fd, "description", 4000) || null,
     categoryId,
     brandId,
-    priceCents: price!,
-    salePriceCents: sale ?? null,
+    ...(SHOW_PRICES && { priceCents: price!, salePriceCents: sale ?? null }),
     supplyType: supplyType === "original" || supplyType === "compatible" ? (supplyType as "original" | "compatible") : null,
     inkColor: (INK_COLORS as readonly string[]).includes(inkColor) ? (inkColor as (typeof INK_COLORS)[number]) : null,
     yieldPages: yieldPages ?? null,
@@ -175,6 +177,7 @@ export async function saveProduct(_: Result | null, fd: FormData): Promise<Resul
     specs: specs.length ? specs : null,
     artKind: (ART_KINDS as readonly string[]).includes(artKind) ? (artKind as (typeof ART_KINDS)[number]) : "cartridge",
     featured: fd.get("featured") === "on",
+    onOrder: fd.get("onOrder") === "on",
     hidden: fd.get("visible") !== "on",
     updatedAt: now(),
   };
@@ -183,10 +186,12 @@ export async function saveProduct(_: Result | null, fd: FormData): Promise<Resul
   if (id) {
     await db.update(t.products).set({ ...values, slug: await uniqueSlug(str(fd, "slug") || name, id) }).where(eq(t.products.id, id));
   } else {
-    const [n] = await db.insert(t.products).values({ ...values, slug: await uniqueSlug(name) }).returning({ id: t.products.id });
+    const [n] = await db.insert(t.products).values({ priceCents: 0, ...values, slug: await uniqueSlug(name) }).returning({ id: t.products.id });
     productId = n.id;
   }
-  for (const s of stockVals)
+  // Un artículo de proveedor sin unidades sigue sin fila de stock, para no salir como «agotado»
+  const had = new Set((await db.select({ id: t.stock.storeId }).from(t.stock).where(eq(t.stock.productId, productId!))).map((r) => r.id));
+  for (const s of stockVals.filter((v) => v.qty > 0 || had.has(v.storeId) || !values.onOrder))
     await db
       .insert(t.stock)
       .values({ productId: productId!, storeId: s.storeId, qty: s.qty })
@@ -364,15 +369,15 @@ export async function saveBanner(_: Result | null, fd: FormData): Promise<Result
   const errors: Record<string, string> = {};
   const title = str(fd, "title", 120);
   if (title.length < 3) errors.title = "Escribe el título del banner.";
-  const ctaHref = str(fd, "ctaHref", 300) || "/ofertas";
-  if (!ctaHref.startsWith("/") && !/^https:\/\//.test(ctaHref)) errors.ctaHref = "Pon una dirección de la web, por ejemplo /ofertas.";
+  const ctaHref = str(fd, "ctaHref", 300) || (SHOW_PRICES ? "/ofertas" : "/tinta-y-toner");
+  if (!ctaHref.startsWith("/") && !/^https:\/\//.test(ctaHref)) errors.ctaHref = "Pon una dirección de la web, por ejemplo /tinta-y-toner.";
   if (Object.keys(errors).length) return { ok: false, message: "Revisa los campos marcados en rojo.", errors };
   const values = {
-    kicker: str(fd, "kicker", 40) || "Oferta de la semana",
+    kicker: str(fd, "kicker", 40) || "Destacado",
     title,
     text: str(fd, "text", 300) || null,
     productId: Number(fd.get("productId")) || null,
-    ctaLabel: str(fd, "ctaLabel", 40) || "Ver ofertas",
+    ctaLabel: str(fd, "ctaLabel", 40) || "Ver más",
     ctaHref,
     active: fd.get("active") === "on",
     updatedAt: now(),

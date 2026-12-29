@@ -10,7 +10,7 @@ export default function Importar() {
       <div className={s.head}>
         <div>
           <h1>Importar y exportar el catálogo</h1>
-          <p>Para cambiar muchos precios o stocks de golpe con Excel.</p>
+          <p>Para cambiar muchos productos de golpe con Excel.</p>
         </div>
       </div>
       <div className={s.grid2}>
@@ -26,7 +26,7 @@ export default function Importar() {
           <h2 style={{ marginTop: "2rem" }}>Cómo hacerlo</h2>
           <ol className={s.steps}>
             <li>Descarga el catálogo.</li>
-            <li>Ábrelo con Excel y cambia lo que necesites: precios, ofertas, stock…</li>
+            <li>Ábrelo con Excel y cambia lo que necesites: stock, categoría, visible…</li>
             <li>
               Guárdalo como <b>CSV (delimitado por punto y coma)</b>.
             </li>

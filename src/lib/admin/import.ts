@@ -6,6 +6,7 @@ import { db, schema as t } from "@/db/client";
 import { INK_COLORS } from "@/db/schema";
 import { requireAdmin } from "./auth";
 import { parseCsv, yes, COLUMNS } from "./csv";
+import { SHOW_PRICES } from "@/lib/shop";
 import { slugify, searchable, normalize } from "@/lib/slug";
 
 type Row = Record<string, string>;
@@ -87,7 +88,7 @@ async function plan(text: string, apply: boolean): Promise<ImportReport> {
       err("el precio tiene que ser un número, por ejemplo 12,90.");
       continue;
     }
-    if (!existing && !price) {
+    if (SHOW_PRICES && !existing && !price) {
       err("para un producto nuevo hace falta el precio.");
       continue;
     }
@@ -223,7 +224,7 @@ async function plan(text: string, apply: boolean): Promise<ImportReport> {
       for (let n = 2; products.some((p) => p.slug === slug); n++) slug = `${slugify(r.nombre)}-${n}`;
       const [np] = await db
         .insert(t.products)
-        .values({ ...values, slug, priceCents: values.priceCents!, categoryId: cat!.id, artKind: cat!.section === "tinta-y-toner" ? (/t[oó]ner/i.test(r.nombre) ? "toner" : "cartridge") : "laptop" })
+        .values({ ...values, slug, priceCents: values.priceCents ?? 0, categoryId: cat!.id, artKind: cat!.section === "tinta-y-toner" ? (/t[oó]ner/i.test(r.nombre) ? "toner" : "cartridge") : "laptop" })
         .returning();
       products.push(np);
       pid = np.id;
@@ -231,6 +232,8 @@ async function plan(text: string, apply: boolean): Promise<ImportReport> {
     for (const st of stores) {
       const v = nums[`stock_${st.slug}`];
       if (v == null && existing) continue;
+      // Un 0 en un artículo por encargo no es un «agotado»: se queda sin fila de stock
+      if (v === 0 && existing?.onOrder && !allStock.some((x) => x.productId === existing.id && x.storeId === st.id)) continue;
       await db
         .insert(t.stock)
         .values({ productId: pid!, storeId: st.id, qty: v ?? 0 })

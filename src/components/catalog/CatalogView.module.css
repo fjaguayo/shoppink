@@ -109,6 +109,9 @@
   font-weight: 800;
 }
 .group ul {
+  /* Con muchas marcas o categorías, la lista se desplaza en vez de alargar la página */
+  max-height: 19rem;
+  overflow-y: auto;
   display: grid;
   gap: 0.1rem;
   padding: 0;
@@ -304,6 +307,11 @@
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
+}
+.gap {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
 }
 .pager a[aria-current] {
   background: var(--ink);

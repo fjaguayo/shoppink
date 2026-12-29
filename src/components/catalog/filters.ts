@@ -1,4 +1,5 @@
-import type { ProductView } from "@/lib/catalog";
+import type { ProductIndex } from "@/lib/catalog";
+import { SHOW_PRICES } from "@/lib/shop";
 
 /** Parámetros de la URL del catálogo (todos opcionales). */
 export type CatalogParams = {
@@ -31,7 +32,7 @@ export function parseParams(sp: Raw): CatalogParams {
     impresora: one(sp.impresora),
     stock: one(sp.stock) === "1",
     ofertas: one(sp.ofertas) === "1",
-    orden: orden === "precio-asc" || orden === "precio-desc" || orden === "nombre" ? orden : undefined,
+    orden: orden === "nombre" || (SHOW_PRICES && (orden === "precio-asc" || orden === "precio-desc")) ? orden : undefined,
     pagina: Number.isInteger(pagina) && pagina > 1 ? pagina : undefined,
   };
 }
@@ -61,7 +62,7 @@ export const COLOR_NAMES: Record<string, string> = {
 type Key = "cat" | "marca" | "tipo" | "color" | "grado" | "impresora" | "stock" | "ofertas";
 
 /** Aplica todos los filtros salvo los indicados en `skip` (para contar opciones). */
-export function applyFilters(items: ProductView[], p: CatalogParams, printerSet: Set<number> | null, skip?: Key) {
+export function applyFilters(items: ProductIndex[], p: CatalogParams, printerSet: Set<number> | null, skip?: Key) {
   return items.filter(
     (it) =>
       (skip === "cat" || !p.cat || it.categorySlug === p.cat) &&
@@ -75,16 +76,17 @@ export function applyFilters(items: ProductView[], p: CatalogParams, printerSet:
   );
 }
 
-export function sortItems(items: ProductView[], orden: CatalogParams["orden"]) {
+export function sortItems(items: ProductIndex[], orden: CatalogParams["orden"]) {
   const list = [...items];
   if (orden === "precio-asc") list.sort((a, b) => a.price - b.price);
   else if (orden === "precio-desc") list.sort((a, b) => b.price - a.price);
   else if (orden === "nombre") list.sort((a, b) => a.name.localeCompare(b.name, "es"));
   else
-    // Relevancia: primero lo que hay en tienda, luego destacados y ofertas
+    // Relevancia: primero lo que hay en tienda, luego lo que se puede encargar, destacados y ofertas
     list.sort(
       (a, b) =>
         Number(b.totalStock > 0) - Number(a.totalStock > 0) ||
+        Number(b.onOrder) - Number(a.onOrder) ||
         Number(b.featured) - Number(a.featured) ||
         Number(!!b.was) - Number(!!a.was),
     );
@@ -92,7 +94,7 @@ export function sortItems(items: ProductView[], orden: CatalogParams["orden"]) {
 }
 
 /** Cuenta cuántos productos hay por valor de un campo. */
-export function countBy(items: ProductView[], get: (p: ProductView) => string | null | undefined) {
+export function countBy(items: ProductIndex[], get: (p: ProductIndex) => string | null | undefined) {
   const m = new Map<string, number>();
   for (const it of items) {
     const k = get(it);

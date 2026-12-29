@@ -4,7 +4,7 @@ import { Badge, Button, Field, Grade, Input, Notice, Price, Select, StockList, T
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ProductCard } from "@/components/product/ProductCard";
 import { connection } from "next/server";
-import { listProducts } from "@/lib/catalog";
+import { listFeatured } from "@/lib/catalog";
 import s from "./sistema.module.css";
 
 export const metadata: Metadata = {
@@ -40,9 +40,7 @@ const ICONS: IconName[] = [
 
 export default async function SistemaPage() {
   await connection();
-  const all = await listProducts();
-  const refs = ["C-HP305XL-BK", "C13T03U34010", "C-TN2420", "RC-T480-8-256"];
-  const cards = refs.map((r) => all.find((p) => p.ref === r)).filter((p) => p !== undefined);
+  const cards = await listFeatured(4);
   return (
     <>
       <main id="contenido" className={`wrap ${s.page}`}>

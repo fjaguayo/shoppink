@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Section } from "@/db/schema";
-import { getPrinter, listProducts, productIdsForPrinters, searchPrinters, type ProductView } from "@/lib/catalog";
+import { getPrinter, listByIds, listIndex, productIdsForPrinters, searchPrinters, type ProductIndex } from "@/lib/catalog";
+import { SHOW_PRICES } from "@/lib/shop";
 import { ProductCard } from "../product/ProductCard";
 import { Icon } from "../ui/Icon";
 import { Breadcrumbs } from "../ui/Breadcrumbs";
@@ -25,7 +26,8 @@ type Option = { value: string; label: string; count: number };
 
 export async function CatalogView({ config, params }: { config: CatalogConfig; params: CatalogParams }) {
   const p: CatalogParams = { ...params, ofertas: config.onlyOffers || params.ofertas };
-  const all = await listProducts({ section: config.section, offers: config.onlyOffers });
+  const all = await listIndex({ section: config.section, offers: config.onlyOffers });
+  const anyStock = all.some((x) => x.totalStock > 0);
 
   // Impresora: por slug exacto (desde la ficha de impresora) o por texto libre
   let printerLabel: string | null = null;
@@ -40,7 +42,7 @@ export async function CatalogView({ config, params }: { config: CatalogConfig; p
   const filtered = sortItems(applyFilters(all, p, printerSet), p.orden);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(p.pagina ?? 1, pages);
-  const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const items = await listByIds(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((x) => x.id));
 
   const groups = buildGroups(all, p, printerSet, config.facets);
   const active = activeChips(p, config, groups, printerLabel);
@@ -100,19 +102,21 @@ export async function CatalogView({ config, params }: { config: CatalogConfig; p
               </fieldset>
             ))}
 
-            <fieldset className={s.group}>
+            {(anyStock || p.stock || SHOW_PRICES) && <fieldset className={s.group}>
               <legend>Disponibilidad</legend>
-              <label className={s.option}>
-                <input type="checkbox" name="stock" value="1" defaultChecked={p.stock} />
-                <span>Solo con stock en tienda</span>
-              </label>
-              {!config.onlyOffers && (
+              {(anyStock || p.stock) && (
+                <label className={s.option}>
+                  <input type="checkbox" name="stock" value="1" defaultChecked={p.stock} />
+                  <span>Solo con stock en tienda</span>
+                </label>
+              )}
+              {SHOW_PRICES && !config.onlyOffers && (
                 <label className={s.option}>
                   <input type="checkbox" name="ofertas" value="1" defaultChecked={p.ofertas} />
                   <span>Solo ofertas</span>
                 </label>
               )}
-            </fieldset>
+            </fieldset>}
 
             <noscript>
               <button type="submit" className={s.apply}>
@@ -125,14 +129,14 @@ export async function CatalogView({ config, params }: { config: CatalogConfig; p
         <section className={s.results} aria-labelledby="resultados">
           <div className={s.toolbar}>
             <h2 id="resultados" className={s.count} aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? "producto" : "productos"}
+              {filtered.length.toLocaleString("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions)} {filtered.length === 1 ? "producto" : "productos"}
             </h2>
             <div className={s.sort}>
               <label htmlFor={`${formId}-orden`}>Ordenar por</label>
               <SortSelect key={stateKey} id={`${formId}-orden`} name="orden" form={formId} defaultValue={p.orden ?? ""}>
                 <option value="">Recomendados</option>
-                <option value="precio-asc">Precio: de menor a mayor</option>
-                <option value="precio-desc">Precio: de mayor a menor</option>
+                {SHOW_PRICES && <option value="precio-asc">Precio: de menor a mayor</option>}
+                {SHOW_PRICES && <option value="precio-desc">Precio: de mayor a menor</option>}
                 <option value="nombre">Nombre</option>
               </SortSelect>
             </div>
@@ -179,7 +183,9 @@ export async function CatalogView({ config, params }: { config: CatalogConfig; p
 
           {pages > 1 && (
             <nav className={s.pager} aria-label="Páginas">
-              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+              {pageList(page, pages).map((n, i) => n === null ? (
+                <span key={`hueco-${i}`} className={s.gap} aria-hidden="true">…</span>
+              ) : (
                 <Link
                   key={n}
                   href={withParam(config.path, p, "pagina", n > 1 ? String(n) : undefined)}
@@ -197,14 +203,20 @@ export async function CatalogView({ config, params }: { config: CatalogConfig; p
   );
 }
 
+/** Primera, última y las de alrededor de la actual; null es un hueco. */
+function pageList(page: number, pages: number): (number | null)[] {
+  const shown = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  return shown.flatMap((n, i) => (i > 0 && n - shown[i - 1] > 1 ? [null, n] : [n]));
+}
+
 type Group = { key: "cat" | "marca" | "tipo" | "color" | "grado"; label: string; options: Option[] };
 
-function buildGroups(all: ProductView[], p: CatalogParams, printerSet: Set<number> | null, facets: CatalogConfig["facets"]): Group[] {
+function buildGroups(all: ProductIndex[], p: CatalogParams, printerSet: Set<number> | null, facets: CatalogConfig["facets"]): Group[] {
   const groups: Group[] = [];
-  const opts = (key: Group["key"], get: (x: ProductView) => string | null | undefined, label: (v: string, sample: ProductView) => string) => {
+  const opts = (key: Group["key"], get: (x: ProductIndex) => string | null | undefined, label: (v: string, sample: ProductIndex) => string) => {
     const pool = applyFilters(all, p, printerSet, key);
     const counts = countBy(pool, get);
-    const seen = new Map<string, ProductView>();
+    const seen = new Map<string, ProductIndex>();
     for (const it of all) {
       const v = get(it);
       if (v && !seen.has(v)) seen.set(v, it);
@@ -215,7 +227,7 @@ function buildGroups(all: ProductView[], p: CatalogParams, printerSet: Set<numbe
     const o = opts("cat", (x) => x.categorySlug, (_, x) => x.categoryName);
     if (o.length > 1) groups.push({ key: "cat", label: "Categoría", options: o });
   }
-  if (facets.includes("grado"))
+  if (facets.includes("grado") && all.some((x) => x.grade))
     groups.push({
       key: "grado",
       label: "Estado",
@@ -227,7 +239,7 @@ function buildGroups(all: ProductView[], p: CatalogParams, printerSet: Set<numbe
     groups.push({
       key: "tipo",
       label: "Tipo",
-      options: opts("tipo", (x) => x.type, (v) => (v === "original" ? "Original de la marca" : "Compatible (más barato)")),
+      options: opts("tipo", (x) => x.type, (v) => (v === "original" ? "Original de la marca" : "Compatible")),
     });
   if (facets.includes("marca"))
     groups.push({ key: "marca", label: "Marca", options: opts("marca", (x) => x.brandSlug, (_, x) => x.brand).sort((a, b) => a.label.localeCompare(b.label, "es")) });

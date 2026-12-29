@@ -25,7 +25,7 @@ export function Hero({ level = 1, promo }: { level?: 1 | 2; promo?: HeroPromo | 
       <div className={s.finder}>
         <div className={s.finderText}>
           <H className={s.title}>¿Qué impresora tienes?</H>
-          <p className={s.lead}>Escribe el modelo y te mostramos los cartuchos que le sirven, con precio y stock en cada tienda.</p>
+          <p className={s.lead}>Escribe el modelo y te mostramos los cartuchos que le sirven, listos para reservar y recoger en tienda.</p>
 
           <PrinterFinder formClass={s.form} />
 

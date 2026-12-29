@@ -35,8 +35,8 @@ export default function Page() {
       </p>
       <h2>Precios e información de productos</h2>
       <p>
-        Los precios incluyen IVA. Procuramos que precios, fotos y stock estén siempre actualizados, pero pueden contener
-        errores. El precio y la disponibilidad se confirman al preparar la reserva.
+        La web no muestra precios: te los confirmamos, con IVA incluido, al preparar la reserva. Procuramos que fotos y stock estén siempre actualizados, pero pueden contener
+        errores. La disponibilidad también se confirma al preparar la reserva.
       </p>
       <h2>Propiedad intelectual</h2>
       <p>
