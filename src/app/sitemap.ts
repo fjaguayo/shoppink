@@ -18,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/otros-productos",
     "/reacondicionados",
     "/ofertas",
-    "/alquiler-fotocopiadoras",
     "/nosotros",
     "/contacto",
     "/recogida-pago-y-garantia",

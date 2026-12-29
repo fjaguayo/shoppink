@@ -9,7 +9,7 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "./migrate";
 import * as t from "./schema";
-import { BRANDS, CATEGORIES, COPIER_PLANS, DEMO_REQUESTS, PRINTER_GROUPS, PRODUCTS, STORES, type SeedProduct } from "./seed-data";
+import { BRANDS, CATEGORIES, DEMO_REQUESTS, PRINTER_GROUPS, PRODUCTS, STORES, type SeedProduct } from "./seed-data";
 import { hashPassword } from "../lib/auth/password";
 import { searchable, slugify } from "../lib/slug";
 
@@ -133,7 +133,7 @@ async function main() {
     }
   }
 
-  console.log("Banner, planes de fotocopiadora y solicitudes de ejemplo…");
+  console.log("Banner y solicitudes de ejemplo…");
   await db.insert(t.banners).values({
     kicker: "Oferta de la semana",
     title: "Pack 4 cartuchos compatibles Epson 603XL",
@@ -142,7 +142,6 @@ async function main() {
     ctaLabel: "Ver ofertas",
     ctaHref: "/ofertas",
   });
-  await db.insert(t.copierPlans).values(COPIER_PLANS.map((c, i) => ({ ...c, sortOrder: i })));
 
   const priceOf = new Map(PRODUCTS.map((p) => [p.ref, p]));
   for (const r of DEMO_REQUESTS) {
@@ -162,7 +161,6 @@ async function main() {
       storeId: r.store ? storeId[r.store] : null,
       message: r.message,
       items,
-      meta: "meta" in r ? { ...r.meta } : null,
       contactPreference: r.contactPreference,
     });
   }

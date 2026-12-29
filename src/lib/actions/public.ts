@@ -133,30 +133,3 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
   return { ok: true, ref };
 }
 
-/* ---------- Alquiler de fotocopiadora ---------- */
-export async function submitCopierRequest(_: FormState, fd: FormData): Promise<FormState> {
-  const { values, errors, pref } = common(fd, { phoneRequired: true });
-  const extra = {
-    empresa: text(fd, "empresa", 120),
-    plan: text(fd, "plan", 60),
-    volumen: text(fd, "volumen", 60),
-    color: text(fd, "color", 20),
-  };
-  const all = clean({ ...errors, volumen: extra.volumen ? undefined : "Indica más o menos cuántas copias hacéis al mes." });
-  if (Object.keys(all).length)
-    return { ok: false, errors: all, values: { ...values, ...extra }, message: "Revisa los campos marcados en rojo." };
-  if (isBot(fd)) return { ok: true, ref: "F-00000" };
-  const meta = Object.fromEntries(Object.entries(extra).filter(([, v]) => v));
-  const ref = await insertRequest({
-    kind: "fotocopiadora",
-    name: values.nombre,
-    phone: values.telefono,
-    email: values.email || null,
-    storeId: await storeIdFor(values.tienda),
-    message: values.mensaje || null,
-    meta,
-    contactPreference: pref ?? "telefono",
-  });
-  return { ok: true, ref };
-}
-

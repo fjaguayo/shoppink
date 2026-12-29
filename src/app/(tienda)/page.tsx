@@ -8,10 +8,8 @@ import { RefurbList } from "@/components/home/RefurbList";
 import { modelCode } from "@/components/product/ProductArt";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
-import { ButtonLink, formatEur } from "@/components/ui/ui";
 import {
   getActiveBanner,
-  getCopierPlans,
   getStores,
   listFeatured,
   listProducts,
@@ -22,12 +20,11 @@ import s from "./home.module.css";
 export const metadata = pageMeta({ path: "/" });
 
 export default async function Home() {
-  const [banner, featured, all, stores, plans] = await Promise.all([
+  const [banner, featured, all, stores] = await Promise.all([
     getActiveBanner(),
     listFeatured(8),
     listProducts(),
     getStores(),
-    getCopierPlans(),
   ]);
   const refurb = all
     .filter((p) => p.section === "reacondicionados" && p.totalStock > 0)
@@ -53,9 +50,6 @@ export default async function Home() {
         }
       : undefined,
   };
-  const fromPlan = plans.length
-    ? Math.min(...plans.map((p) => p.monthlyCents)) / 100
-    : null;
 
   return (
     <main id="contenido">
@@ -89,34 +83,6 @@ export default async function Home() {
             </ul>
           </section>
         </Suspense>
-
-        <section className="wrap" aria-labelledby="copias-title">
-          <div className={s.band}>
-            <div className={s.bandText}>
-              <h2 id="copias-title">
-                Alquiler de fotocopiadoras con mantenimiento y tóner incluidos
-              </h2>
-              <p>
-                Una cuota al mes que incluye el equipo, el tóner, el
-                mantenimiento y la asistencia técnica.
-                {fromPlan != null && (
-                  <>
-                    {" "}
-                    Planes desde <b>{formatEur(fromPlan)} al mes</b> + IVA.
-                  </>
-                )}
-              </p>
-            </div>
-            <ButtonLink
-              href="/alquiler-fotocopiadoras"
-              variant="primary"
-              icon="arrow"
-              size="lg"
-            >
-              Ver planes
-            </ButtonLink>
-          </div>
-        </section>
 
         <Suspense>
           {refurb.length > 0 && (

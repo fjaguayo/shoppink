@@ -5,7 +5,7 @@ export const SITE = {
   name: "Tintas & Tóner ShoppInk",
   url: process.env.SITE_URL ?? "https://tintasytonershoppink.es",
   description:
-    "Cartuchos de tinta y tóner originales y compatibles, informática, reacondicionados y alquiler de fotocopiadoras. Tiendas en Fuengirola y Marbella.",
+    "Cartuchos de tinta y tóner originales y compatibles, informática y reacondicionados. Tiendas en Fuengirola y Marbella.",
 };
 
 /** Metadatos estándar por página: título, descripción, canónica y Open Graph completo. */

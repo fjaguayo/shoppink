@@ -301,4 +301,3 @@ export async function minPrice(category: string) {
   return r?.min ? r.min / 100 : null;
 }
 
-export const getCopierPlans = () => db.select().from(t.copierPlans).orderBy(asc(t.copierPlans.sortOrder));
