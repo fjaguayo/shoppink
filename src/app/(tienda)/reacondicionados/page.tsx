@@ -5,14 +5,14 @@ import { pageMeta } from "@/lib/site";
 const CONFIG: CatalogConfig = {
   path: "/reacondicionados",
   title: "Reacondicionados",
-  intro: "Equipos revisados y con garantía. El grado indica el estado exterior: A como nuevo, B con marcas leves y C con marcas visibles. Por dentro, todos funcionan igual.",
+  intro: "Equipos revisados y con garantía. Resérvalos en la web y recógelos en tienda. Si quieres saber cómo está uno por fuera, pregúntanos.",
   section: "reacondicionados",
   facets: ["grado", "cat", "marca"],
 };
 
 export const metadata = pageMeta({
   title: CONFIG.title,
-  description: "Portátiles, ordenadores y móviles reacondicionados con grado A, B o C, garantía y estado de batería a la vista.",
+  description: "Portátiles, ordenadores y móviles reacondicionados revisados y con garantía, para recoger en Fuengirola y Marbella.",
   path: CONFIG.path,
 });
 

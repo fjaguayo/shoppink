@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { saveBanner, type Result } from "@/lib/admin/actions";
 import type { banners } from "@/db/schema";
 import { Button, Field, Input, Select } from "@/components/ui/ui";
+import { SHOW_PRICES } from "@/lib/shop";
 import { toast } from "./AdminToast";
 import f from "./forms.module.css";
 import b from "./banner.module.css";
@@ -19,12 +20,12 @@ export function BannerForm({ banner, products }: { banner: Banner | null; produc
     if (state) toast(state.message, state.ok ? "ok" : "err");
   }, [state]);
   const [v, setV] = useState({
-    kicker: banner?.kicker ?? "Oferta de la semana",
+    kicker: banner?.kicker ?? "Destacado",
     title: banner?.title ?? "",
     text: banner?.text ?? "",
     productId: String(banner?.productId ?? ""),
-    ctaLabel: banner?.ctaLabel ?? "Ver ofertas",
-    ctaHref: banner?.ctaHref ?? "/ofertas",
+    ctaLabel: banner?.ctaLabel ?? "Ver más",
+    ctaHref: banner?.ctaHref ?? "/tinta-y-toner",
     active: banner?.active ?? true,
   });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -44,13 +45,13 @@ export function BannerForm({ banner, products }: { banner: Banner | null; produc
               <small>Si lo desactivas, el buscador ocupa todo el ancho.</small>
             </span>
           </label>
-          <Field id="kicker" label="Etiqueta pequeña" hint="Ej.: «Oferta de la semana», «Vuelta al cole».">
+          <Field id="kicker" label="Etiqueta pequeña" hint="Ej.: «Novedad», «Vuelta al cole».">
             <Input id="kicker" name="kicker" value={v.kicker} onChange={set("kicker")} maxLength={40} />
           </Field>
           <Field id="title" label="Título" error={err.title}>
             <Input id="title" name="title" value={v.title} onChange={set("title")} maxLength={120} aria-invalid={err.title ? true : undefined} />
           </Field>
-          <Field id="productId" label="Producto que se muestra" optional hint="Se usa su foto y su precio. Si eliges uno, el precio se actualiza solo cuando lo cambies en Productos.">
+          <Field id="productId" label="Producto que se muestra" optional hint="Salen los productos marcados como destacados.">
             <Select id="productId" name="productId" value={v.productId} onChange={set("productId")}>
               <option value="">Ninguno (solo texto)</option>
               {products.map((p) => (
@@ -70,7 +71,7 @@ export function BannerForm({ banner, products }: { banner: Banner | null; produc
             <Field id="ctaLabel" label="Texto del botón">
               <Input id="ctaLabel" name="ctaLabel" value={v.ctaLabel} onChange={set("ctaLabel")} maxLength={40} />
             </Field>
-            <Field id="ctaHref" label="El botón lleva a" error={err.ctaHref} hint="Ej.: /ofertas o /tinta-y-toner">
+            <Field id="ctaHref" label="El botón lleva a" error={err.ctaHref} hint="Ej.: /tinta-y-toner">
               <Input id="ctaHref" name="ctaHref" value={v.ctaHref} onChange={set("ctaHref")} aria-invalid={err.ctaHref ? true : undefined} />
             </Field>
           </div>
@@ -85,16 +86,16 @@ export function BannerForm({ banner, products }: { banner: Banner | null; produc
       <div className={b.previewWrap}>
         <p className={b.previewLabel}>Así se verá</p>
         <div className={`${b.preview} ${v.active ? "" : b.off}`} aria-hidden="true">
-          <p className={b.kicker}>{v.kicker || "Oferta de la semana"}</p>
+          <p className={b.kicker}>{v.kicker || "Destacado"}</p>
           <p className={b.title}>{v.title || "Título del banner"}</p>
           {!prod && v.text && <p className={b.text}>{v.text}</p>}
-          {prod && (
+          {SHOW_PRICES && prod && (
             <p className={b.price}>
               {offer && <s>{eur(prod.priceCents)}</s>}
               <b>{eur(offer ? prod.salePriceCents! : prod.priceCents)}</b>
             </p>
           )}
-          <span className={b.cta}>{v.ctaLabel || "Ver ofertas"}</span>
+          <span className={b.cta}>{v.ctaLabel || "Ver más"}</span>
         </div>
         {!v.active && <p className={b.offNote}>Desactivado: ahora mismo no se ve en la web.</p>}
       </div>

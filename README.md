@@ -1,8 +1,8 @@
 # Tintas & Tóner ShoppInk — web y panel (demo)
 
-Rediseño de tintasytonershoppink.es: catálogo con precio y stock por tienda, buscador por modelo de impresora, reservas para recoger en tienda y panel de administración.
+Rediseño de tintasytonershoppink.es: catálogo sin precios, buscador por modelo de impresora, reservas para recoger en tienda y panel de administración.
 
-> Versión demo: precios y stock de ejemplo.
+> La web no publica precios. Para volver a enseñarlos, define `NEXT_PUBLIC_SHOW_PRICES=1` y vuelve a compilar.
 
 ## Arrancar
 
@@ -28,6 +28,24 @@ npm run dev                 # http://localhost:3000
 | `npm run db:seed` | **Borra todo** y regenera el catálogo de demo: 63 productos, 101 impresoras compatibles, las dos tiendas, el banner, 4 solicitudes de ejemplo y el usuario del panel. |
 
 Los datos del seed están en `src/db/seed-data.ts`: para cambiar productos, precios o stock de la demo, edita ese archivo y vuelve a ejecutar `npm run db:seed`.
+
+## Cargar los artículos de los proveedores
+
+Con la tarifa de Depau (`Tarifa_articulos_completa….csv`) y el catálogo de Digalco (`digalco-catalogo-distribuidores-es.csv`) tal como los descargan ellos:
+
+```bash
+npm run db:catalogo -- --prueba "Tarifa Depau.csv" digalco.csv   # solo enseña qué haría
+npm run db:catalogo -- "Tarifa Depau.csv" digalco.csv            # los carga
+```
+
+- **No subas esos ficheros al repositorio**: llevan precios de coste. El programa no los lee ni los guarda.
+- Los artículos entran «por encargo»: se pueden reservar aunque no haya en tienda. Si el proveedor no tenía stock, sale «Consultar disponibilidad».
+- Se puede repetir con una tarifa nueva. Lo que ya está solo cambia de disponibilidad, así que no se pierde lo editado en el panel. Para quitar un artículo, ocúltalo: si lo borras, vuelve en la siguiente carga.
+- Los productos de demo se ocultan (no se borran). Con `--dejar-demo` se quedan.
+- Qué familia va a cada categoría, y cuáles se dejan fuera, está en `src/db/catalogo/categorias.ts`.
+- Las fotos se enlazan desde la web de cada proveedor.
+
+Para la base de datos publicada (Turso), añade delante `DATABASE_URL` y `DATABASE_AUTH_TOKEN`, como en el seed. Al publicar esta versión por primera vez, ejecuta antes `npm run db:migrate` contra esa base de datos: el código nuevo necesita columnas que añade la migración.
 
 Los importes se guardan en céntimos (`price_cents`). El precio de oferta (`sale_price_cents`) solo se muestra si es menor que el precio normal.
 
@@ -123,7 +141,7 @@ Haz copia de seguridad de la carpeta `data/` (base de datos y fotos).
 ### Antes de publicar la tienda real
 
 - Cambia las credenciales del panel.
-- Borra los productos de demo (o vacía `PRODUCTS` en `src/db/seed-data.ts` antes del primer seed) y quita la línea «Versión demo» del pie (`src/components/layout/Footer.tsx`).
+- Carga los artículos reales con `npm run db:catalogo` (oculta los de demo).
 - Revisa los textos legales con un profesional.
 - **No vuelvas a ejecutar `npm run db:seed` contra la base de datos real**: borra todo. Para cambios de tablas usa `npm run db:migrate`.
 

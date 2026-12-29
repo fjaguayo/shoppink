@@ -11,25 +11,24 @@ import { Icon } from "@/components/ui/Icon";
 import {
   getActiveBanner,
   getStores,
+  categoryCounts,
   listFeatured,
-  listProducts,
+  listRefurbForHome,
 } from "@/lib/catalog";
+import { SHOW_PRICES } from "@/lib/shop";
 import { localBusinessLd, pageMeta } from "@/lib/site";
 import s from "./home.module.css";
 
 export const metadata = pageMeta({ path: "/" });
 
 export default async function Home() {
-  const [banner, featured, all, stores] = await Promise.all([
+  const [banner, featured, counts, refurb, stores] = await Promise.all([
     getActiveBanner(),
     listFeatured(8),
-    listProducts(),
+    categoryCounts(),
+    listRefurbForHome(5),
     getStores(),
   ]);
-  const refurb = all
-    .filter((p) => p.section === "reacondicionados" && p.totalStock > 0)
-    .sort((a, b) => a.price - b.price)
-    .slice(0, 5);
   const promo = banner && {
     kicker: banner.kicker,
     title: banner.title,
@@ -59,21 +58,21 @@ export default async function Home() {
       {/* Cada <Suspense> es un trozo de hidratación aparte: el móvil no se queda bloqueado de una vez */}
       <div className={s.sections}>
         <Suspense>
-          <Categories products={all} />
+          <Categories counts={counts} />
         </Suspense>
 
         <Suspense>
           <section className="wrap" aria-labelledby="destacados-title">
             <div className={s.head}>
-              <h2 id="destacados-title">Destacados y ofertas</h2>
-              <Link href="/ofertas" className={s.more}>
-                Ver todas las ofertas <Icon name="arrow" size={16} />
+              <h2 id="destacados-title">{SHOW_PRICES ? "Destacados y ofertas" : "Destacados"}</h2>
+              <Link href={SHOW_PRICES ? "/ofertas" : "/tinta-y-toner"} className={s.more}>
+                {SHOW_PRICES ? "Ver todas las ofertas" : "Ver tinta y tóner"} <Icon name="arrow" size={16} />
               </Link>
             </div>
             <ul
               className={s.rail}
               tabIndex={0}
-              aria-label="Destacados y ofertas, desplázate en horizontal para ver más"
+              aria-label="Productos destacados, desplázate en horizontal para ver más"
             >
               {featured.map((p) => (
                 <li key={p.id}>
@@ -91,7 +90,7 @@ export default async function Home() {
                 <div>
                   <h2 id="reacond-title">Reacondicionados</h2>
                   <p className={s.sub}>
-                    Los más baratos con stock ahora mismo.
+                    {SHOW_PRICES ? "Los más baratos ahora mismo." : "Equipos revisados y con garantía."}
                   </p>
                 </div>
                 <Link href="/reacondicionados" className={s.more}>

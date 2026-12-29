@@ -26,6 +26,8 @@ export default async function Solicitud({ params }: PageProps<"/admin/solicitude
   if (!row) notFound();
   const { r: q, store } = row;
   const total = q.items?.reduce((a, i) => a + i.qty * i.unitCents, 0) ?? 0;
+  // Las reservas hechas sin precios en la web llegan a 0 €
+  const priced = total > 0;
   const wa = q.phone ? `https://wa.me/34${q.phone.replace(/\D/g, "").slice(-9)}` : null;
   return (
     <>
@@ -105,12 +107,16 @@ export default async function Solicitud({ params }: PageProps<"/admin/solicitude
                       <th scope="col" className={s.num}>
                         Uds.
                       </th>
-                      <th scope="col" className={s.num}>
-                        Precio
-                      </th>
-                      <th scope="col" className={s.num}>
-                        Total
-                      </th>
+                      {priced && (
+                        <>
+                          <th scope="col" className={s.num}>
+                            Precio
+                          </th>
+                          <th scope="col" className={s.num}>
+                            Total
+                          </th>
+                        </>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -122,23 +128,29 @@ export default async function Solicitud({ params }: PageProps<"/admin/solicitude
                           <span className={s.muted}>Ref. {i.ref}</span>
                         </td>
                         <td className={s.num}>{i.qty}</td>
-                        <td className={s.num}>{eurCents(i.unitCents)}</td>
-                        <td className={s.num}>{eurCents(i.qty * i.unitCents)}</td>
+                        {priced && (
+                          <>
+                            <td className={s.num}>{eurCents(i.unitCents)}</td>
+                            <td className={s.num}>{eurCents(i.qty * i.unitCents)}</td>
+                          </>
+                        )}
                       </tr>
                     ))}
-                    <tr>
-                      <th scope="row" colSpan={3}>
-                        Total a cobrar al recoger
-                      </th>
-                      <td className={s.num}>
-                        <b>{eurCents(total)}</b>
-                      </td>
-                    </tr>
+                    {priced && (
+                      <tr>
+                        <th scope="row" colSpan={3}>
+                          Total a cobrar al recoger
+                        </th>
+                        <td className={s.num}>
+                          <b>{eurCents(total)}</b>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
               <p className={s.muted} style={{ marginTop: "0.5rem" }}>
-                Precios del momento en que se hizo la reserva. El stock no se descuenta solo: cuando lo apartes, bájalo en Productos.
+                {priced ? "Precios del momento en que se hizo la reserva." : "La web no muestra precios: confírmaselo al cliente al contestar."} El stock no se descuenta solo: cuando lo apartes, bájalo en Productos.
               </p>
             </section>
           )}

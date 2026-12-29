@@ -7,6 +7,10 @@
   .hero {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
+  /* Sin banner, el buscador ocupa todo el ancho */
+  .finder:only-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---------- Buscador ---------- */

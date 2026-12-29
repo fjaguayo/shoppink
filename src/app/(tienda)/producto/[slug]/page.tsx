@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getStores, listProducts } from "@/lib/catalog";
+import { SHOW_PRICES } from "@/lib/shop";
 import { pageMeta, SITE, telHref } from "@/lib/site";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -22,10 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   const p = await getProduct((await params).slug);
   if (!p || p.hidden) return { title: "Producto no encontrado" };
   const price = p.price.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
-  const stock = p.totalStock > 0 ? "Disponible para recoger en Fuengirola y Marbella." : "Consulta disponibilidad.";
+  const stock =
+    p.totalStock > 0 ? "Disponible para recoger en Fuengirola y Marbella." : p.onOrder ? "Resérvalo y recógelo en Fuengirola o Marbella." : "Consulta disponibilidad.";
   return pageMeta({
     title: p.name,
-    description: `${p.name} (ref. ${p.ref}) por ${price} IVA incluido. ${stock}`,
+    description: `${p.name} (ref. ${p.ref}) ${SHOW_PRICES ? ` por ${price} IVA incluido` : ""}. ${stock}`,
     path: `/producto/${p.slug}`,
     image: p.images[0]?.url,
   });
@@ -46,7 +48,8 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const sectionPath = `/${p.section}`;
   const isRefurb = p.section === "reacondicionados";
   const maxStock = Math.max(0, ...p.stock.map((x) => x.qty));
-  const onSale = !!p.was;
+  const onSale = SHOW_PRICES && !!p.was;
+  const canReserve = p.totalStock > 0 || !!p.onOrder;
 
   const specs: [string, string][] = [
     ["Referencia", p.ref],
@@ -64,10 +67,12 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
     sku: p.ref,
     mpn: p.ref,
     description: p.description ?? undefined,
-    image: p.images.length ? p.images.map((i) => `${SITE.url}${i.url}`) : undefined,
-    brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+    image: p.images.length ? p.images.map((i) => new URL(i.url, SITE.url).href) : undefined,
+    // En un compatible, p.brand es la marca de la impresora, no la del fabricante
+    brand: p.brand && p.type !== "compatible" ? { "@type": "Brand", name: p.brand } : undefined,
     category: p.categoryName,
-    offers: {
+    // Sin precio, Google no admite la oferta
+    offers: SHOW_PRICES && p.price > 0 ? {
       "@type": "Offer",
       url: `${SITE.url}/producto/${p.slug}`,
       priceCurrency: "EUR",
@@ -76,7 +81,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       itemCondition: isRefurb ? "https://schema.org/RefurbishedCondition" : "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: SITE.name },
       availableAtOrFrom: stores.map((st) => ({ "@id": `${SITE.url}/contacto#${st.slug}` })),
-    },
+    } : undefined,
   };
 
   return (
@@ -135,12 +140,20 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             </div>
           )}
 
-          <div className={s.priceBox}>
-            <Price price={p.price} was={p.was} size="lg" />
-          </div>
+          {SHOW_PRICES && p.price > 0 && (
+            <div className={s.priceBox}>
+              <Price price={p.price} was={p.was} size="lg" />
+            </div>
+          )}
 
           <section className={s.stores} aria-labelledby="h-stock">
-            <h2 id="h-stock">Disponibilidad en tienda</h2>
+            <h2 id="h-stock">{p.totalStock === 0 && p.onOrder ? "Por encargo" : "Disponibilidad en tienda"}</h2>
+            {p.totalStock === 0 && p.onOrder ? (
+              <p className={s.onOrder}>
+                Lo pedimos para ti y lo recoges en Fuengirola o Marbella. Al reservarlo te confirmamos
+                {SHOW_PRICES ? "" : " el precio y"} cuándo llega, sin compromiso.
+              </p>
+            ) : (
             <ul>
               {p.stock.map((st) => {
                 const store = stores.find((x) => x.id === st.storeId);
@@ -167,11 +180,12 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                 );
               })}
             </ul>
+            )}
           </section>
 
-          {p.totalStock > 0 ? (
+          {canReserve ? (
             <BuyBox
-              maxStock={maxStock}
+              maxStock={p.onOrder && p.totalStock === 0 ? null : maxStock}
               item={{ id: p.id, slug: p.slug, name: p.name, ref: p.ref, price: p.price, kind: p.kind, ink: p.ink, image: p.image }}
             />
           ) : (
@@ -239,13 +253,13 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
 
       <section id="consultar" aria-labelledby="h-consulta" className={s.ask}>
         <div>
-          <h2 id="h-consulta">{p.totalStock > 0 ? "¿Tienes dudas sobre este producto?" : "Te avisamos cuando llegue"}</h2>
+          <h2 id="h-consulta">{canReserve ? "¿Tienes dudas sobre este producto?" : "Te avisamos cuando llegue"}</h2>
           <p>
             Te contesta alguien de la tienda, en horario de apertura. También puedes llamar a Fuengirola (
             <a href="tel:+34951254351">951 25 43 51</a>) o Marbella (<a href="tel:+34951258689">951 25 86 89</a>).
           </p>
         </div>
-        <InquiryForm productId={p.id} productName={p.name} inStock={p.totalStock > 0} stores={stores.map((st) => ({ slug: st.slug, name: st.name }))} />
+        <InquiryForm productId={p.id} productName={p.name} inStock={canReserve} stores={stores.map((st) => ({ slug: st.slug, name: st.name }))} />
       </section>
 
       {others.length > 0 && (

@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/site";
 const CONFIG: CatalogConfig = {
   path: "/informatica",
   title: "Informática",
-  intro: "Portátiles, ordenadores de sobremesa, componentes, periféricos e impresoras, con precio y stock de cada tienda a la vista.",
+  intro: "Portátiles, ordenadores de sobremesa, componentes, periféricos e impresoras y mucho más. Resérvalo en la web y recógelo en tienda.",
   section: "informatica",
   facets: ["cat", "marca"],
 };

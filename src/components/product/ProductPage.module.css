@@ -1,10 +1,12 @@
 .page {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--s-6);
   padding-block: var(--s-5) var(--s-6);
 }
 .top {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
 }
 @media (min-width: 56rem) {
@@ -34,11 +36,13 @@
 }
 .gallery {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
 .stage {
   position: relative;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   aspect-ratio: 1;
   padding: 12%;
@@ -163,6 +167,11 @@
   margin-bottom: var(--s-2);
   font-size: var(--t-md);
   font-weight: 800;
+}
+.onOrder {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
 }
 .stores ul {
   display: grid;

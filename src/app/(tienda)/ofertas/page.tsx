@@ -1,5 +1,7 @@
+import { redirect } from "next/navigation";
 import { CatalogView, type CatalogConfig } from "@/components/catalog/CatalogView";
 import { parseParams } from "@/components/catalog/filters";
+import { SHOW_PRICES } from "@/lib/shop";
 import { pageMeta } from "@/lib/site";
 
 const CONFIG: CatalogConfig = {
@@ -17,5 +19,7 @@ export const metadata = pageMeta({
 });
 
 export default async function Page({ searchParams }: PageProps<"/ofertas">) {
+  // Sin precios no hay ofertas que enseñar
+  if (!SHOW_PRICES) redirect("/");
   return <CatalogView config={CONFIG} params={parseParams(await searchParams)} />;
 }

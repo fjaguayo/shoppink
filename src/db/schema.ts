@@ -102,9 +102,19 @@ export const products = sqliteTable(
 
     featured: integer("featured", { mode: "boolean" }).notNull().default(false),
     hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+
+    /** Artículos de tarifa de proveedor: de qué fichero vienen y su código allí (vacío en los creados a mano) */
+    source: text("source"),
+    supplierCode: text("supplier_code"),
+    /** Se puede reservar sin stock en tienda: se pide al proveedor */
+    onOrder: integer("on_order", { mode: "boolean" }).notNull().default(false),
     ...timestamps,
   },
-  (t) => [index("products_category_idx").on(t.categoryId), index("products_brand_idx").on(t.brandId)],
+  (t) => [
+    index("products_category_idx").on(t.categoryId),
+    index("products_brand_idx").on(t.brandId),
+    uniqueIndex("products_supplier_idx").on(t.source, t.supplierCode),
+  ],
 );
 
 export const productImages = sqliteTable(

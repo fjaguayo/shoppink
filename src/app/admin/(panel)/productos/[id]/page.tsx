@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAdminProduct, listBrands, listCategories, listStores } from "@/lib/admin/queries";
-import { storage } from "@/lib/storage";
+import { imageUrl } from "@/lib/storage";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Notice } from "@/components/ui/ui";
 import { Icon } from "@/components/ui/Icon";
@@ -49,7 +49,7 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
         </div>
       )}
       <ProductForm
-        product={{ ...p, images: p.images.map((i) => ({ id: i.id, url: storage().url(i.storageKey) })) }}
+        product={{ ...p, images: p.images.map((i) => ({ id: i.id, url: imageUrl(i.storageKey) })) }}
         categories={cats}
         brands={brands}
         stores={stores.map((st) => ({ id: st.id, name: st.name }))}

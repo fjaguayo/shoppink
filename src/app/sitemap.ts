@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { eq } from "drizzle-orm";
 import { db, schema as t } from "@/db/client";
+import { SHOW_PRICES } from "@/lib/shop";
 import { SITE } from "@/lib/site";
 
 // Se regenera cada hora con los productos del panel
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/informatica",
     "/otros-productos",
     "/reacondicionados",
-    "/ofertas",
+    ...(SHOW_PRICES ? ["/ofertas"] : []),
     "/nosotros",
     "/contacto",
     "/recogida-pago-y-garantia",

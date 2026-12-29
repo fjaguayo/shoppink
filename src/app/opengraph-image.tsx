@@ -34,7 +34,7 @@ export default function OgImage() {
           </div>
         </div>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>Tinta, tóner e informática con precio y stock a la vista</div>
+          <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>Tinta, tóner e informática para recoger en tienda</div>
           <div style={{ fontSize: 32, color: "#c4c8d0" }}>Tiendas en Fuengirola y Marbella · Recogida gratis</div>
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 14, display: "flex" }}>

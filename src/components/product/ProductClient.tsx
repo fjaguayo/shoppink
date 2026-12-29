@@ -52,7 +52,7 @@ export function Gallery({ images, name, kind, ink }: { images: { url: string; al
 }
 
 /* ---------- Cantidad y reservar ---------- */
-export function BuyBox({ item, maxStock }: { item: Omit<CartItem, "qty">; maxStock: number }) {
+export function BuyBox({ item, maxStock }: { item: Omit<CartItem, "qty">; maxStock: number | null }) {
   const [qty, setQty] = useState(1);
   const max = 20;
   return (
@@ -67,7 +67,7 @@ export function BuyBox({ item, maxStock }: { item: Omit<CartItem, "qty">; maxSto
         </button>
       </div>
       <AddToCartButton item={item} qty={qty} size="lg" label="Reservar para recoger" />
-      {qty > maxStock && (
+      {maxStock != null && qty > maxStock && (
         <p className={s.qtyNote}>
           <Icon name="info" size={16} /> Ahora mismo hay {maxStock} en la tienda con más stock. Resérvalo igualmente: te avisamos cuando lo tengamos todo.
         </p>

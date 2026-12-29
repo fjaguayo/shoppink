@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
+    "db:catalogo": "tsx src/db/catalogo.ts",
     "capturas": "node scripts/capturas.mjs"
   },
   "dependencies": {

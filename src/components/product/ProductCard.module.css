@@ -1,6 +1,8 @@
 .card {
   position: relative;
   display: grid;
+  /* minmax(0, …): una foto grande no puede ensanchar la tarjeta */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -18,7 +20,9 @@
 .media {
   position: relative;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
+  min-height: 0;
   aspect-ratio: 4 / 3;
   padding: 1.25rem 1.75rem 0.5rem;
   background: var(--bg);
@@ -122,6 +126,7 @@
   }
   .media {
     aspect-ratio: auto;
+    grid-template-rows: auto;
     align-content: start;
     padding: 2.4rem 0.5rem 0.5rem;
   }

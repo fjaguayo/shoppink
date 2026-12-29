@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if (!ids.length) return Response.json({ products: [] });
   const [products, stock] = await Promise.all([
     db
-      .select({ id: t.products.id, price: t.products.priceCents, sale: t.products.salePriceCents })
+      .select({ id: t.products.id, price: t.products.priceCents, sale: t.products.salePriceCents, onOrder: t.products.onOrder })
       .from(t.products)
       .where(and(inArray(t.products.id, ids), eq(t.products.hidden, false))),
     db
@@ -24,6 +24,7 @@ export async function GET(request: Request) {
     {
       products: products.map((p) => ({
         id: p.id,
+        onOrder: p.onOrder,
         price: (p.sale != null && p.sale < p.price ? p.sale : p.price) / 100,
         stock: Object.fromEntries(stock.filter((s) => s.productId === p.id).map((s) => [s.store, s.qty])),
       })),

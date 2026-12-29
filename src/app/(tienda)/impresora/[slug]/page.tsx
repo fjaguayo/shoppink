@@ -6,6 +6,7 @@ import { pageMeta } from "@/lib/site";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Icon } from "@/components/ui/Icon";
+import { SHOW_PRICES } from "@/lib/shop";
 import { formatEur } from "@/components/ui/ui";
 import s from "./impresora.module.css";
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/impresora/[slug]"
   const name = `${printer.brand} ${printer.model}`;
   return pageMeta({
     title: `Cartuchos para ${name}`,
-    description: `Cartuchos y tóner originales y compatibles para la ${name}, con precio y stock en nuestras tiendas de Fuengirola y Marbella.`,
+    description: `Cartuchos y tóner originales y compatibles para la ${name} para recoger en Fuengirola y Marbella.`,
     path: `/impresora/${printer.slug}`,
   });
 }
@@ -24,7 +25,7 @@ export default async function ImpresoraPage({ params }: PageProps<"/impresora/[s
   const printer = await getPrinter((await params).slug);
   if (!printer) notFound();
   const name = `${printer.brand} ${printer.model}`;
-  const products = await listProducts({ printerIds: [printer.id], sort: "precio-asc" });
+  const products = await listProducts({ printerIds: [printer.id], sort: SHOW_PRICES ? "precio-asc" : "relevancia" });
   const isLaser = products.length > 0 && products.every((p) => p.kind === "toner");
   const originals = products.filter((p) => p.type === "original");
   const compatibles = products.filter((p) => p.type !== "original");
@@ -51,14 +52,14 @@ export default async function ImpresoraPage({ params }: PageProps<"/impresora/[s
           </h1>
           <p className={s.lead}>
             {products.length
-              ? `${products.length} ${products.length === 1 ? "producto compatible" : "productos compatibles"}, de menor a mayor precio.`
+              ? `${products.length} ${products.length === 1 ? "producto compatible" : "productos compatibles"}${SHOW_PRICES ? ", de menor a mayor precio" : ""}.`
               : "Ahora mismo no tenemos consumibles de esta impresora en la web."}{" "}
             <Link href="/buscar">¿No es tu impresora?</Link>
           </p>
         </div>
       </header>
 
-      {minO != null && minC != null && (
+      {SHOW_PRICES && minO != null && minC != null && (
         <aside className={s.compare} aria-label="Original o compatible">
           <div>
             <h2>Original</h2>
