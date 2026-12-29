@@ -1,10 +1,12 @@
 .page {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--s-6);
   padding-block: var(--s-5) var(--s-6);
 }
 .top {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
 }
 @media (min-width: 56rem) {
@@ -34,6 +36,7 @@
 }
 .gallery {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
 .stage {
