@@ -49,7 +49,7 @@ export default function NosotrosPage() {
           </p>
           <p>
             Empezamos vendiendo cartuchos y tóner, y con los años hemos ido sumando lo que nos pedían los clientes:
-            ordenadores, portátiles, móviles, equipos reacondicionados y alquiler de fotocopiadoras para oficinas.
+            ordenadores, portátiles, móviles y equipos reacondicionados.
           </p>
           <p>Si no sabes qué cartucho lleva tu impresora, trae el viejo o apunta el modelo y te decimos cuál te sirve.</p>
         </div>

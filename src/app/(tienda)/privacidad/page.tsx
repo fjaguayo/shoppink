@@ -20,9 +20,6 @@ export default function Page() {
         <li>
           <strong>Consultas y contacto:</strong> los datos que nos escribas, para contestarte.
         </li>
-        <li>
-          <strong>Alquiler de fotocopiadoras:</strong> datos de contacto y de la empresa, para preparar un presupuesto.
-        </li>
       </ul>
       <p>No usamos tus datos para publicidad ni los cedemos a terceros, salvo obligación legal.</p>
       <h2>Base legal</h2>
